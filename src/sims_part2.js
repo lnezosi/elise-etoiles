@@ -1246,108 +1246,30 @@
       });
     }
 
-    var mode = "inst"; // "inst" | "game"
     var lev = 2; // Start at Jumelles so the slider immediately feels inviting!
     var limCur = LEVELS[lev].lim;
 
-    var game = { base: [], intruder: null, found: false, score: 0, miss: null, nextAt: 0 };
-    var nowSec = 0;
-
-    // Live dates for blink comparator photos A (yesterday) & B (today)
-    var todayD = new Date();
-    var yestD = new Date(todayD.getTime() - 86400000);
-    var labelA = "📷 Photo A · " + yestD.getDate() + " " + FR_MONTHS[yestD.getMonth()];
-    var labelB = "📷 Photo B · " + todayD.getDate() + " " + FR_MONTHS[todayD.getMonth()];
-
-    // Controls: Mode Tabs + Instrument Slider + Info Banner
-    var tabInst = makeBtn("🔭 Instruments", { active: true });
-    var tabGame = makeBtn("🎮 Jeu de l’intrus");
+    // Controls: Full-width Instrument Slider + Info Banner
     var instSlider = makeSlider("Instrument", 0, 5, 1, lev, function (v) {
       return LEVELS[clamp(Math.round(v), 0, 5)].name;
     });
     var captionBar = document.createElement("div");
     captionBar.className = "sim-tonight-bar";
 
-    controlsEl.appendChild(tabInst);
-    controlsEl.appendChild(tabGame);
-    controlsEl.appendChild(makeSep());
     controlsEl.appendChild(instSlider.el);
     controlsEl.appendChild(captionBar);
-
-    function newRound() {
-      var r2 = Math.random;
-      game.base = [];
-      for (var k = 0; k < 78; k++) {
-        game.base.push({ x: 0.05 + r2() * 0.9, y: 0.12 + r2() * 0.82, s: Math.pow(r2(), 2.1) });
-      }
-      var ok = false;
-      var ex = null;
-      while (!ok) {
-        ex = { x: 0.12 + r2() * 0.76, y: 0.18 + r2() * 0.68, s: 0.42 + r2() * 0.3 };
-        ok = game.base.every(function (b) { return Math.hypot(b.x - ex.x, b.y - ex.y) > 0.075; });
-      }
-      game.intruder = ex;
-      game.found = false;
-      game.miss = null;
-      if (mode === "game") {
-        captionBar.textContent = game.score
-          ? "⭐ Découvertes : " + game.score + " — trouve la nouvelle étoile qui clignote !"
-          : "👀 Compare les 2 nuits : une nouvelle étoile clignote… trouve-la et touche-la !";
-      }
-    }
-    newRound();
 
     function setLev(v) {
       lev = clamp(Math.round(v), 0, 5);
       instSlider.setValue(lev);
-      if (mode === "inst") {
-        captionBar.textContent = LEVELS[lev].txt;
-      }
-    }
-
-    function setMode(m) {
-      mode = m;
-      tabInst.classList.toggle("is-active", m === "inst");
-      tabGame.classList.toggle("is-active", m === "game");
-      instSlider.el.style.display = m === "inst" ? "" : "none";
-      if (m === "inst") {
-        captionBar.textContent = LEVELS[lev].txt;
-      } else {
-        captionBar.textContent = game.score
-          ? "⭐ Découvertes : " + game.score + " — trouve la nouvelle étoile qui clignote !"
-          : "👀 Compare les 2 nuits : une nouvelle étoile clignote… trouve-la et touche-la !";
-      }
+      captionBar.textContent = LEVELS[lev].txt;
     }
 
     setLev(lev);
-    setMode("inst");
-
-    tabInst.addEventListener("click", function () { setMode("inst"); });
-    tabGame.addEventListener("click", function () { setMode("game"); });
     instSlider.input.addEventListener("input", function () { setLev(parseFloat(instSlider.input.value)); });
 
-    function onPointerDown(e) {
-      var rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      var px = e.clientX - rect.left;
-      var py = e.clientY - rect.top;
-      if (mode === "inst") {
-        setLev((lev + 1) % LEVELS.length);
-        return;
-      }
-      if (game.found) return;
-      var exx = game.intruder.x * rect.width;
-      var eyy = game.intruder.y * rect.height;
-      var hitR = Math.max(26, Math.min(rect.width, rect.height) * 0.075);
-      if (Math.hypot(px - exx, py - eyy) < hitR) {
-        game.found = true;
-        game.score += 1;
-        game.nextAt = nowSec + 2.3;
-        captionBar.textContent = "🎉 Bravo ! Tu as découvert une « nouvelle » étoile (supernova ou étoile variable) ! Découvertes : " + game.score;
-      } else {
-        game.miss = { x: px, y: py, t: nowSec };
-        captionBar.textContent = "🤔 Pas là… regarde bien le point qui apparaît et disparaît !";
-      }
+    function onPointerDown() {
+      setLev((lev + 1) % LEVELS.length);
     }
     canvas.addEventListener("pointerdown", onPointerDown);
 
@@ -1379,145 +1301,88 @@
 
       var fs = clamp(Math.round(Math.min(w, h) * 0.03), 11, 13.5);
 
-      if (mode === "inst") {
-        var target = LEVELS[lev].lim;
-        limCur = lerp(limCur, target, 1 - Math.pow(0.02, dt));
+      var target = LEVELS[lev].lim;
+      limCur = lerp(limCur, target, 1 - Math.pow(0.02, dt));
 
-        // City light pollution haze on level 0
-        if (lev === 0) {
-          var cg = ctx.createLinearGradient(0, h, 0, 0);
-          cg.addColorStop(0, "rgba(255, 150, 70, 0.34)");
-          cg.addColorStop(1, "rgba(255, 150, 70, 0)");
-          ctx.fillStyle = cg;
-          ctx.fillRect(0, 0, w, h);
-        }
+      // City light pollution haze on level 0
+      if (lev === 0) {
+        var cg = ctx.createLinearGradient(0, h, 0, 0);
+        cg.addColorStop(0, "rgba(255, 150, 70, 0.34)");
+        cg.addColorStop(1, "rgba(255, 150, 70, 0)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, 0, w, h);
+      }
 
-        // Diagonal Milky Way glow
-        var haze = smoothstep(4.5, 8, limCur) * (1 - smoothstep(12, 18, limCur) * 0.55);
-        if (haze > 0.01) {
+      // Diagonal Milky Way glow
+      var haze = smoothstep(4.5, 8, limCur) * (1 - smoothstep(12, 18, limCur) * 0.55);
+      if (haze > 0.01) {
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.5);
+        ctx.rotate(Math.atan2(0.55 * h, w));
+        var hg = ctx.createLinearGradient(0, -h * 0.25, 0, h * 0.25);
+        hg.addColorStop(0, "rgba(180, 175, 255, 0)");
+        hg.addColorStop(0.5, "rgba(200, 195, 255, " + (0.20 * haze).toFixed(3) + ")");
+        hg.addColorStop(1, "rgba(180, 175, 255, 0)");
+        ctx.fillStyle = hg;
+        ctx.fillRect(-w, -h * 0.25, w * 2, h * 0.5);
+        ctx.restore();
+      }
+
+      // Deep distant galaxies revealed at JWST level
+      var gA = smoothstep(17.5, 21, limCur);
+      if (gA > 0.01) {
+        for (var gIdx = 0; gIdx < galaxies.length; gIdx++) {
+          var gal = galaxies[gIdx];
           ctx.save();
-          ctx.translate(w * 0.5, h * 0.5);
-          ctx.rotate(Math.atan2(0.55 * h, w));
-          var hg = ctx.createLinearGradient(0, -h * 0.25, 0, h * 0.25);
-          hg.addColorStop(0, "rgba(180, 175, 255, 0)");
-          hg.addColorStop(0.5, "rgba(200, 195, 255, " + (0.20 * haze).toFixed(3) + ")");
-          hg.addColorStop(1, "rgba(180, 175, 255, 0)");
-          ctx.fillStyle = hg;
-          ctx.fillRect(-w, -h * 0.25, w * 2, h * 0.5);
+          ctx.translate(gal.x * w, gal.y * h);
+          ctx.rotate(gal.a);
+          ctx.scale(1, gal.e);
+          drawSoftGlow(0, 0, gal.s * 2.4, gal.c, 0.85 * gA);
           ctx.restore();
         }
-
-        // Deep distant galaxies revealed at JWST level
-        var gA = smoothstep(17.5, 21, limCur);
-        if (gA > 0.01) {
-          for (var gIdx = 0; gIdx < galaxies.length; gIdx++) {
-            var gal = galaxies[gIdx];
-            ctx.save();
-            ctx.translate(gal.x * w, gal.y * h);
-            ctx.rotate(gal.a);
-            ctx.scale(1, gal.e);
-            drawSoftGlow(0, 0, gal.s * 2.4, gal.c, 0.85 * gA);
-            ctx.restore();
-          }
-        }
-
-        // Render stars below limiting magnitude
-        var shown = 0;
-        for (var si = 0; si < fieldStars.length; si++) {
-          var s = fieldStars[si];
-          if (s.m > limCur) continue;
-          shown++;
-          var b = clamp((limCur - s.m) / 6, 0, 1);
-          var rad = 0.5 + 2.4 * Math.pow(b, 1.55);
-          var al = 0.32 + 0.68 * b;
-          var px = s.x * w;
-          var py = s.y * h;
-          ctx.fillStyle = "rgba(" + s.c[0] + "," + s.c[1] + "," + s.c[2] + "," + al.toFixed(3) + ")";
-          if (rad < 1.1) {
-            ctx.fillRect(px, py, rad * 1.6, rad * 1.6);
-          } else {
-            ctx.beginPath();
-            ctx.arc(px, py, rad, 0, TAU);
-            ctx.fill();
-            if (b > 0.72) {
-              drawSoftGlow(px, py, rad * 3.8, s.c, 0.26);
-            }
-          }
-        }
-
-        // Clean HUD pills
-        var pTop = drawPill(ctx, 12, 12, LEVELS[lev].name + " • " + shown.toLocaleString("fr-FR") + " étoiles sur cette image", {
-          fontSize: fs,
-          dotColor: lev >= 4 ? "#ffd166" : "#64dfdf",
-          border: lev >= 4 ? "rgba(255, 209, 102, 0.55)" : "rgba(100, 223, 223, 0.4)",
-          boundsW: w,
-          boundsH: h
-        });
-        drawPill(ctx, w - 12, h - 12, "Touche l’image ou glisse le curseur", {
-          fontSize: clamp(fs - 1.5, 10.5, 12),
-          align: "right",
-          valign: "bottom",
-          bg: "rgba(6, 12, 28, 0.76)",
-          border: "rgba(160, 195, 255, 0.28)",
-          boundsW: w,
-          boundsH: h
-        });
-      } else {
-        // Blink comparator game: Photo A vs Photo B
-        var blinkB = Math.floor(t * 1.65) % 2 === 1;
-        for (var bi = 0; bi < game.base.length; bi++) {
-          var bs = game.base[bi];
-          var br = 0.7 + 2.2 * bs.s;
-          ctx.fillStyle = "rgba(235, 244, 255, " + (0.45 + 0.55 * bs.s).toFixed(2) + ")";
-          ctx.beginPath();
-          ctx.arc(bs.x * w, bs.y * h, br, 0, TAU);
-          ctx.fill();
-        }
-        if (blinkB || game.found) {
-          var ex = game.intruder;
-          var er = 0.9 + 2.3 * ex.s;
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(ex.x * w, ex.y * h, er, 0, TAU);
-          ctx.fill();
-          if (game.found) {
-            drawSoftGlow(ex.x * w, ex.y * h, 16, [255, 240, 175], 0.85);
-          }
-        }
-        if (game.found) {
-          ctx.strokeStyle = "#34d399";
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.arc(game.intruder.x * w, game.intruder.y * h, 18 + 3 * Math.sin(t * 6), 0, TAU);
-          ctx.stroke();
-          if (t > game.nextAt) newRound();
-        }
-        if (game.miss && t - game.miss.t < 0.6) {
-          var mp = (t - game.miss.t) / 0.6;
-          ctx.strokeStyle = "rgba(255, 107, 107, " + (1 - mp).toFixed(2) + ")";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(game.miss.x, game.miss.y, 12 + mp * 26, 0, TAU);
-          ctx.stroke();
-        }
-
-        drawPill(ctx, 12, 12, blinkB ? labelB : labelA, {
-          fontSize: fs,
-          dotColor: blinkB ? "#ffd166" : "#64dfdf",
-          color: blinkB ? "#fff3c4" : "#d8f5ff",
-          border: blinkB ? "rgba(255, 209, 102, 0.55)" : "rgba(100, 223, 223, 0.45)",
-          boundsW: w,
-          boundsH: h
-        });
-        drawPill(ctx, w - 12, 12, "⭐ " + game.score, {
-          fontSize: fs,
-          align: "right",
-          border: "rgba(255, 209, 102, 0.5)",
-          color: "#ffd166",
-          boundsW: w,
-          boundsH: h
-        });
       }
+
+      // Render stars below limiting magnitude
+      var shown = 0;
+      for (var si = 0; si < fieldStars.length; si++) {
+        var s = fieldStars[si];
+        if (s.m > limCur) continue;
+        shown++;
+        var b = clamp((limCur - s.m) / 6, 0, 1);
+        var rad = 0.5 + 2.4 * Math.pow(b, 1.55);
+        var al = 0.32 + 0.68 * b;
+        var px = s.x * w;
+        var py = s.y * h;
+        ctx.fillStyle = "rgba(" + s.c[0] + "," + s.c[1] + "," + s.c[2] + "," + al.toFixed(3) + ")";
+        if (rad < 1.1) {
+          ctx.fillRect(px, py, rad * 1.6, rad * 1.6);
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, rad, 0, TAU);
+          ctx.fill();
+          if (b > 0.72) {
+            drawSoftGlow(px, py, rad * 3.8, s.c, 0.26);
+          }
+        }
+      }
+
+      // Clean HUD pills
+      drawPill(ctx, 12, 12, LEVELS[lev].name + " • " + shown.toLocaleString("fr-FR") + " étoiles sur cette image", {
+        fontSize: fs,
+        dotColor: lev >= 4 ? "#ffd166" : "#64dfdf",
+        border: lev >= 4 ? "rgba(255, 209, 102, 0.55)" : "rgba(100, 223, 223, 0.4)",
+        boundsW: w,
+        boundsH: h
+      });
+      drawPill(ctx, w - 12, h - 12, "Touche l’image ou glisse le curseur", {
+        fontSize: clamp(fs - 1.5, 10.5, 12),
+        align: "right",
+        valign: "bottom",
+        bg: "rgba(6, 12, 28, 0.76)",
+        border: "rgba(160, 195, 255, 0.28)",
+        boundsW: w,
+        boundsH: h
+      });
 
       ctx.restore();
     }

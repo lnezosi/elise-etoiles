@@ -549,19 +549,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
           </div>
           <div class="viz">
             <div class="viz-card">
-              <div class="tabs" role="tablist">
-                <button class="tab on" type="button" role="tab" aria-selected="true" id="tab7a">🔭 Instruments</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" id="tab7b">🎮 Jeu de l'intrus</button>
-              </div>
+              <div class="viz-title">🔭 De l'œil nu au télescope James Webb</div>
               <div class="stage"><canvas id="c7" aria-label="Champ d'étoiles : plus l'instrument est puissant, plus on voit d'étoiles"></canvas></div>
               <div id="inst7">
                 <label class="range"><span class="rl"><span>Instrument</span><b id="i7v"></b></span>
                   <input type="range" id="i7" min="0" max="5" value="0" step="1" aria-label="Instrument d'observation"></label>
                 <div class="status" id="r7" aria-live="polite"></div>
-              </div>
-              <div id="game7" hidden>
-                <div class="status" id="g7" aria-live="polite"></div>
-                <p class="caption">Deux photos du même coin de ciel, prises à des jours différents, s'affichent l'une après l'autre. Une étoile n'est que sur une des deux&nbsp;: <b>touche-la</b>&nbsp;! C'est comme ça que Clyde Tombaugh a découvert Pluton en 1930, et que les ordinateurs repèrent aujourd'hui les étoiles qui explosent.</p>
               </div>
             </div>
           </div>
@@ -1849,17 +1842,19 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
         ok = G.base.every(function (b) { return Math.hypot(b.x - ex.x, b.y - ex.y) > 0.07; });
       }
       G.ex = ex; G.found = false; G.miss = null;
-      gst.textContent = G.score ? '⭐ Découvertes : ' + G.score + ' — et une nouvelle photo !' : '👀 Une étoile clignote… trouve-la et touche-la !';
+      if (gst) gst.textContent = G.score ? '⭐ Découvertes : ' + G.score + ' — et une nouvelle photo !' : '👀 Une étoile clignote… trouve-la et touche-la !';
     }
     newRound();
     function setMode(m) {
       mode = m;
-      $('#tab7a').classList.toggle('on', m === 'inst'); $('#tab7b').classList.toggle('on', m === 'game');
-      $('#tab7a').setAttribute('aria-selected', m === 'inst'); $('#tab7b').setAttribute('aria-selected', m === 'game');
-      $('#inst7').hidden = m !== 'inst'; $('#game7').hidden = m !== 'game';
+      var t7a = $('#tab7a'), t7b = $('#tab7b'), i7b = $('#inst7'), g7b = $('#game7');
+      if (t7a) { t7a.classList.toggle('on', m === 'inst'); t7a.setAttribute('aria-selected', m === 'inst'); }
+      if (t7b) { t7b.classList.toggle('on', m === 'game'); t7b.setAttribute('aria-selected', m === 'game'); }
+      if (i7b) i7b.hidden = m !== 'inst';
+      if (g7b) g7b.hidden = m !== 'game';
     }
-    $('#tab7a').addEventListener('click', function () { setMode('inst'); });
-    $('#tab7b').addEventListener('click', function () { setMode('game'); });
+    if ($('#tab7a')) $('#tab7a').addEventListener('click', function () { setMode('inst'); });
+    if ($('#tab7b')) $('#tab7b').addEventListener('click', function () { setMode('game'); });
     var nowT = 0;
     c.addEventListener('pointerdown', function (e) {
       var rect = c.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;

@@ -273,7 +273,7 @@ window.ELISE_CONTENT = {
       funFact:
         "Dans notre seule Voie lactée, il naît environ 2 à 3 nouvelles étoiles par an — et dans tout l'Univers observable, il s'en allume plusieurs milliers chaque seconde !",
       interactionHint:
-        "Fais glisser le curseur d'instrument de l'Œil nu au James Webb pour révéler des milliers d'étoiles, puis teste le « Jeu de l'intrus » !",
+        "Fais glisser le curseur d'instrument de l'Œil nu jusqu'au James Webb (ou touche le ciel) pour révéler des milliers d'étoiles !",
       physicistNotes: [
         "Chiffres solides : ~2 500 à 3 000 étoiles visibles à l'œil nu depuis un hémisphère sous un ciel parfait ; ~100–400 milliards dans la Voie lactée ; mission ESA Gaia ≈ 2 milliards d'étoiles mesurées.",
         "Anecdote géniale pour 12 ans : même des citoyens (projets de science participative comme Backyard Worlds) aident la NASA à découvrir des naines brunes et des étoiles proches !",

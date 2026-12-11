@@ -108,7 +108,7 @@ window.ELISE_PRESENT = {
         { icon: "🔭", lead: "James Webb (IR) :", text: "perce la poussière des nébuleuses" },
         { icon: "🌱", lead: "Il en naît encore", text: "chaque année !" }
       ],
-      hint: "Glisse le curseur d'instrument • Teste le Jeu de l'intrus !"
+      hint: "Glisse le curseur d'instrument de l'Œil nu jusqu'au James Webb !"
     },
     {
       id: "q8",

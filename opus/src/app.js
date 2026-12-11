@@ -1119,17 +1119,19 @@
         ok = G.base.every(function (b) { return Math.hypot(b.x - ex.x, b.y - ex.y) > 0.07; });
       }
       G.ex = ex; G.found = false; G.miss = null;
-      gst.textContent = G.score ? '⭐ Découvertes : ' + G.score + ' — et une nouvelle photo !' : '👀 Une étoile clignote… trouve-la et touche-la !';
+      if (gst) gst.textContent = G.score ? '⭐ Découvertes : ' + G.score + ' — et une nouvelle photo !' : '👀 Une étoile clignote… trouve-la et touche-la !';
     }
     newRound();
     function setMode(m) {
       mode = m;
-      $('#tab7a').classList.toggle('on', m === 'inst'); $('#tab7b').classList.toggle('on', m === 'game');
-      $('#tab7a').setAttribute('aria-selected', m === 'inst'); $('#tab7b').setAttribute('aria-selected', m === 'game');
-      $('#inst7').hidden = m !== 'inst'; $('#game7').hidden = m !== 'game';
+      var t7a = $('#tab7a'), t7b = $('#tab7b'), i7b = $('#inst7'), g7b = $('#game7');
+      if (t7a) { t7a.classList.toggle('on', m === 'inst'); t7a.setAttribute('aria-selected', m === 'inst'); }
+      if (t7b) { t7b.classList.toggle('on', m === 'game'); t7b.setAttribute('aria-selected', m === 'game'); }
+      if (i7b) i7b.hidden = m !== 'inst';
+      if (g7b) g7b.hidden = m !== 'game';
     }
-    $('#tab7a').addEventListener('click', function () { setMode('inst'); });
-    $('#tab7b').addEventListener('click', function () { setMode('game'); });
+    if ($('#tab7a')) $('#tab7a').addEventListener('click', function () { setMode('inst'); });
+    if ($('#tab7b')) $('#tab7b').addEventListener('click', function () { setMode('game'); });
     var nowT = 0;
     c.addEventListener('pointerdown', function (e) {
       var rect = c.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
