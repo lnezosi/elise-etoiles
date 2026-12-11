@@ -458,24 +458,43 @@
       var dx = x2 - x1;
       var dy = y2 - y1;
       var len = Math.hypot(dx, dy);
-      if (len < 4) return;
+      if (len < 6) return;
       var ang = Math.atan2(dy, dx);
-      var head = Math.min(9, len * 0.42);
+      var wLine = width || 4.4;
+      var head = Math.min(16, Math.max(11, wLine * 3.1), len * 0.42);
+      var shaftEndX = x2 - Math.cos(ang) * (head * 0.72);
+      var shaftEndY = y2 - Math.sin(ang) * (head * 0.72);
+
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = width || 2.2;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Subtle dark outline so gold/violet arrows pop sharply against bright star plasma
+      ctx.strokeStyle = 'rgba(6, 10, 26, 0.72)';
+      ctx.lineWidth = wLine + 3.2;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
+      ctx.lineTo(shaftEndX, shaftEndY);
       ctx.stroke();
 
+      // Colored shaft
+      ctx.strokeStyle = color;
+      ctx.lineWidth = wLine;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(shaftEndX, shaftEndY);
+      ctx.stroke();
+
+      // Bold triangular arrowhead with crisp dark outline
       ctx.beginPath();
       ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - Math.cos(ang - 0.5) * head, y2 - Math.sin(ang - 0.5) * head);
-      ctx.lineTo(x2 - Math.cos(ang + 0.5) * head, y2 - Math.sin(ang + 0.5) * head);
+      ctx.lineTo(x2 - Math.cos(ang - 0.48) * head, y2 - Math.sin(ang - 0.48) * head);
+      ctx.lineTo(x2 - Math.cos(ang + 0.48) * head, y2 - Math.sin(ang + 0.48) * head);
       ctx.closePath();
+      ctx.strokeStyle = 'rgba(6, 10, 26, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.fillStyle = color;
       ctx.fill();
       ctx.restore();
     }
@@ -736,45 +755,51 @@
         ctx.stroke();
         ctx.restore();
 
-        // 5. Force Balance Arrows (Gravité inward vs Énergie/Pression outward) on the left/lower side
+        // 5. Force Balance Arrows (Gravité inward vs Pression outward — collinear & head-to-head!)
         if (cutEase > 0.25) {
           var forceAlpha = clamp((cutEase - 0.25) / 0.75, 0, 1);
-          var osc = Math.sin(time * 3.2) * 3.5;
-          var arrowAngles = [Math.PI * 0.78, Math.PI * 1.15];
+          var osc = Math.sin(time * 3.0) * 2.5;
+          var arrowAngles = [Math.PI * 0.76, Math.PI * 1.16];
           ctx.save();
           ctx.globalAlpha = forceAlpha;
           for (var fa = 0; fa < arrowAngles.length; fa++) {
             var a = arrowAngles[fa];
             var cosA = Math.cos(a), sinA = Math.sin(a);
-            var perpX = -sinA * 8, perpY = cosA * 8;
 
-            // Gravité arrow: outside pulling INWARD (violet-indigo)
-            var gStart = R * 1.38 - osc * 0.5;
-            var gEnd = R * 1.03 - osc * 0.5;
+            // Exact collinear counterbalanced pair meeting head-to-head at the star's surface (R)
+            var gStart = R * 1.50 - osc;
+            var gEnd = R * 1.04 - osc * 0.35;
             drawArrow(
               ctx,
-              cx + cosA * gStart + perpX, cy + sinA * gStart + perpY,
-              cx + cosA * gEnd + perpX, cy + sinA * gEnd + perpY,
-              '#a78bfa', 2.6
+              cx + cosA * gStart, cy + sinA * gStart,
+              cx + cosA * gEnd, cy + sinA * gEnd,
+              '#a78bfa', 4.6
             );
 
-            // Pression / Énergie arrow: inside pushing OUTWARD (bright gold)
-            var pStart = R * 0.54 + osc * 0.5;
-            var pEnd = R * 0.92 + osc * 0.5;
+            var pStart = R * 0.44 + osc;
+            var pEnd = R * 0.96 + osc * 0.35;
             drawArrow(
               ctx,
-              cx + cosA * pStart - perpX, cy + sinA * pStart - perpY,
-              cx + cosA * pEnd - perpX, cy + sinA * pEnd - perpY,
-              '#fde047', 2.6
+              cx + cosA * pStart, cy + sinA * pStart,
+              cx + cosA * pEnd, cy + sinA * pEnd,
+              '#fde047', 4.6
             );
+
+            // Subtle equilibrium glow dot right where both forces counterbalance at the rim
+            var eqX = cx + cosA * R;
+            var eqY = cy + sinA * R;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.beginPath();
+            ctx.arc(eqX, eqY, 3.2, 0, Math.PI * 2);
+            ctx.fill();
           }
 
-          // Compact balance legend on left/top-left below star header
+          // Compact balance legend on left/bottom-left
           var legY = h - 62;
-          drawPill(ctx, '← Gravité   ⚖️   Pression →', compact ? w * 0.27 : w * 0.24, legY, {
-            fontSize: compact ? 11 : 12,
-            bg: 'rgba(14, 22, 52, 0.88)',
-            border: 'rgba(167, 139, 250, 0.45)',
+          drawPill(ctx, '→ Gravité   ⚖️   Pression ←', compact ? w * 0.27 : w * 0.24, legY, {
+            fontSize: compact ? 11.5 : 12.5,
+            bg: 'rgba(14, 22, 52, 0.90)',
+            border: 'rgba(167, 139, 250, 0.50)',
             color: '#e9e4ff',
             canvasW: w,
             canvasH: h
