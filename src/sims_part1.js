@@ -1548,6 +1548,7 @@
     var darkFragments = [];
     var meteorites = [];
     var callouts = [];
+    var launchMode = 'filante'; // 'filante' | 'bolide'
     var perseidsOn = false;
     var perseidTimer = 0.6;
     var introFired = false;
@@ -1577,17 +1578,17 @@
       var geom = getHorizonGeom(w, h);
 
       var sx, sy, ang;
-      if (isBolide) {
-        sx = w * (0.20 + Math.random() * 0.22);
-        sy = h * (0.16 + Math.random() * 0.08);
-        ang = Math.PI * (0.27 + Math.random() * 0.07);
-      } else if (typeof clickX === 'number' && typeof clickY === 'number') {
+      if (typeof clickX === 'number' && typeof clickY === 'number') {
         sx = clamp(clickX, 24, w - 24);
         sy = clamp(clickY, 64, h * 0.64);
         var goLeft = sx > w * 0.45;
         ang = goLeft
           ? Math.PI * (0.64 + Math.random() * 0.14)
           : Math.PI * (0.22 + Math.random() * 0.14);
+      } else if (isBolide) {
+        sx = w * (0.20 + Math.random() * 0.22);
+        sy = h * (0.16 + Math.random() * 0.08);
+        ang = Math.PI * (0.27 + Math.random() * 0.07);
       } else if (fromPerseids) {
         // Radiate gently from upper-right sky
         sx = w * (0.45 + Math.random() * 0.48);
@@ -1627,10 +1628,17 @@
       });
     }
 
-    // Controls
+    // Controls (selectable launch mode for sky clicks + immediate launch)
+    function syncModeButtons() {
+      launchBtn.classList.toggle('is-active', launchMode === 'filante');
+      bolideBtn.classList.toggle('is-active', launchMode === 'bolide');
+    }
+
     var launchBtn = makeBtn('Étoile filante (< 1 mm)', {
-      accent: true,
+      active: true,
       onClick: function () {
+        launchMode = 'filante';
+        syncModeButtons();
         launchMeteor(undefined, undefined, false, false);
       }
     });
@@ -1638,10 +1646,14 @@
 
     var bolideBtn = makeBtn('Bolide 💥 → Météorite', {
       onClick: function () {
+        launchMode = 'bolide';
+        syncModeButtons();
         launchMeteor(undefined, undefined, false, true);
       }
     });
     controlsEl.appendChild(bolideBtn);
+
+    controlsEl.appendChild(makeSep());
 
     var perseidBtn = makeBtn('Pluie des Perséides', {
       onClick: function () {
@@ -1659,10 +1671,11 @@
       var cx = ev.clientX - rect.left;
       var cy = ev.clientY - rect.top;
       var sz = stage.getSize();
+      var asBolide = launchMode === 'bolide';
       if (cy < sz.h * 0.78) {
-        launchMeteor(cx, cy, false);
+        launchMeteor(cx, cy, false, asBolide);
       } else {
-        launchMeteor(cx, sz.h * 0.24, false);
+        launchMeteor(cx, sz.h * 0.24, false, asBolide);
       }
     }
     stage.canvas.addEventListener('pointerdown', onCanvasClick);
@@ -2166,7 +2179,10 @@
       ctx.textBaseline = 'middle';
       ctx.font = '600 ' + (compact ? '11' : '12') + 'px ' + FONT_FAMILY;
       ctx.fillStyle = 'rgba(191, 219, 254, 0.82)';
-      ctx.fillText('Terre — Clique dans le ciel pour lancer une étoile filante !', w * 0.5, h - 16);
+      var clickHint = launchMode === 'bolide'
+        ? 'Terre — Clique dans le ciel pour lancer un bolide !'
+        : 'Terre — Clique dans le ciel pour lancer une étoile filante !';
+      ctx.fillText(clickHint, w * 0.5, h - 16);
     }
 
     var loop = createLoop(step, render);
