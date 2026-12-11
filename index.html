@@ -8456,7 +8456,7 @@ window.ELISE_CONTENT = {
         "Une étoile bleue-blanche !"
       ],
       correct: 2,
-      explain: "Bravo ! Contrairement aux robinets, dans l'espace les étoiles bleues atteignent 20 000 à 40 000 °C, alors que les rouges sont autour de 3 000 °C."
+      explain: "Contrairement aux robinets, dans l'espace les étoiles bleues atteignent 20 000 à 40 000 °C, alors que les rouges sont autour de 3 000 °C."
     },
     {
       q: "2. Une étoile filante, c'est en réalité...",
@@ -8466,7 +8466,7 @@ window.ELISE_CONTENT = {
         "Une planète qui change d'orbite"
       ],
       correct: 1,
-      explain: "Exactement ! Souvent pas plus grand qu'un grain de sable, il fonce à ~60 km/s et chauffe l'air à 100 km d'altitude."
+      explain: "Souvent pas plus grand qu'un grain de sable, il fonce à ~60 km/s et chauffe l'air à 100 km d'altitude."
     },
     {
       q: "3. Où naissent les nouvelles étoiles ?",
@@ -8476,7 +8476,7 @@ window.ELISE_CONTENT = {
         "Elles existent toutes depuis toujours sans jamais naître"
       ],
       correct: 0,
-      explain: "Parfait ! Les nébuleuses sont de vraies pouponnières d'étoiles : la gravité rassemble le gaz jusqu'à allumer la fusion nucléaire."
+      explain: "Les nébuleuses sont de vraies pouponnières d'étoiles : la gravité rassemble le gaz jusqu'à allumer la fusion nucléaire."
     },
     {
       q: "4. Que font les étoiles en plein midi quand il fait grand soleil ?",
@@ -8486,7 +8486,7 @@ window.ELISE_CONTENT = {
         "Elles continuent de briller, mais le ciel bleu éclairé par le Soleil les cache"
       ],
       correct: 2,
-      explain: "Top ! Sur la Lune (sans atmosphère) ou pendant une éclipse totale de Soleil, on les voit briller en plein jour !"
+      explain: "Sur la Lune (sans atmosphère) ou pendant une éclipse totale de Soleil, on les voit briller en plein jour !"
     },
     {
       q: "5. Si Élise prend l'avion pour l'Australie (hémisphère Sud), que remarque-t-elle ?",
@@ -8496,7 +8496,7 @@ window.ELISE_CONTENT = {
         "Il n'y a pas d'étoiles dans l'hémisphère Sud"
       ],
       correct: 1,
-      explain: "Gagné ! Parce que la Terre est ronde, chaque hémisphère regarde vers une direction différente de l'espace."
+      explain: "Parce que la Terre est ronde, chaque hémisphère regarde vers une direction différente de l'espace."
     }
   ];
 
@@ -8723,15 +8723,19 @@ window.ELISE_CONTENT = {
       if (oi === item.correct) {
         btn.classList.add('is-correct');
         quizScore += 1;
-        fb.textContent = `✅ ${item.explain}`;
+        fb.textContent = `✅ Bravo ! ${item.explain}`;
       } else {
         btn.classList.add('is-wrong');
         allBtns[item.correct].classList.add('is-correct');
-        fb.textContent = `✨ Presque ! ${item.explain}`;
+        fb.textContent = `❌ Pas tout à fait ! ${item.explain}`;
       }
 
       const suffix = quizAnswered === QUIZ_ITEMS.length
-        ? (quizScore === QUIZ_ITEMS.length ? ' — 🏆 Sans-faute, vraie astrophysicienne !' : ' — 🌟 Super boulot Élise !')
+        ? (quizScore === QUIZ_ITEMS.length
+          ? ' — 🏆 Sans-faute, vraie astrophysicienne !'
+          : quizScore >= 3
+            ? ' — 🌟 Bien joué Élise !'
+            : ' — 🔭 Tu peux retenter ta chance !')
         : '';
       scoreBar.textContent = `Score : ${quizScore} / ${QUIZ_ITEMS.length}${suffix}`;
     });

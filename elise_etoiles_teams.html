@@ -8397,13 +8397,16 @@ window.ELISE_PRESENT = {
       if (oi === item.correct) {
         btn.classList.add('is-correct');
         quizScore += 1;
-        fb.textContent = `✅ ${item.explain}`;
+        fb.textContent = `✅ Bravo ! ${item.explain}`;
       } else {
         btn.classList.add('is-wrong');
         allBtns[item.correct].classList.add('is-correct');
-        fb.textContent = `✨ ${item.explain}`;
+        fb.textContent = `❌ Pas tout à fait ! ${item.explain}`;
       }
-      scoreBar.textContent = `Score : ${quizScore} / ${QUIZ_ITEMS.length}` + (quizAnswered === QUIZ_ITEMS.length ? ' 🏆' : '');
+      const suffix = quizAnswered === QUIZ_ITEMS.length
+        ? (quizScore === QUIZ_ITEMS.length ? ' 🏆' : quizScore >= 3 ? ' 🌟' : ' 🔭')
+        : '';
+      scoreBar.textContent = `Score : ${quizScore} / ${QUIZ_ITEMS.length}${suffix}`;
     });
     quizSlide.querySelector('#quiz-reset').addEventListener('click', () => {
       quizScore = 0; quizAnswered = 0;
