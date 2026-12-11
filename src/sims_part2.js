@@ -8,6 +8,119 @@
   var FONT_FAMILY = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
   // ---------------------------------------------------------------------------
+  // Real-Time Tonight Moon Phase & Next Meteor Shower Calculator
+  // ---------------------------------------------------------------------------
+  var SYNODIC_MONTH = 29.530588853;
+  var REF_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+  var FR_MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var FR_MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var METEOR_SHOWERS = [
+    { name: 'Quadrantides', m: 0, d: 3 },
+    { name: 'Lyrides', m: 3, d: 22 },
+    { name: 'Êta Aquarides', m: 4, d: 6 },
+    { name: 'Perséides', m: 7, d: 12 },
+    { name: 'Orionides', m: 9, d: 21 },
+    { name: 'Léonides', m: 10, d: 17 },
+    { name: 'Géminides', m: 11, d: 13 }
+  ];
+
+  function getMoonData(date) {
+    var d = (date.getTime() - REF_NEW_MOON) / 86400000;
+    var age = ((d % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
+    var frac = (1 - Math.cos(TAU * age / SYNODIC_MONTH)) / 2;
+    var pct = Math.round(frac * 100);
+    var waxing = age < SYNODIC_MONTH * 0.5;
+    var name = 'Nouvelle Lune';
+    if (age < 1.85 || age >= 27.68) name = 'Nouvelle Lune';
+    else if (age < 5.54) name = 'Premier croissant';
+    else if (age < 9.23) name = 'Premier quartier';
+    else if (age < 12.92) name = 'Gibbeuse croissante';
+    else if (age < 16.61) name = 'Pleine Lune';
+    else if (age < 20.30) name = 'Gibbeuse décroissante';
+    else if (age < 23.99) name = 'Dernier quartier';
+    else name = 'Dernier croissant';
+    return { age: age, frac: frac, pct: pct, waxing: waxing, name: name };
+  }
+
+  function getTonightSkyInfo() {
+    var now = new Date();
+    var moon = getMoonData(now);
+    var best = null;
+    for (var y = now.getFullYear(); y <= now.getFullYear() + 1 && !best; y++) {
+      for (var i = 0; i < METEOR_SHOWERS.length; i++) {
+        var sh = METEOR_SHOWERS[i];
+        var dt = new Date(y, sh.m, sh.d, 23, 0);
+        if (dt.getTime() > now.getTime() - 20 * 3600000) {
+          var days = Math.max(0, Math.round((new Date(y, sh.m, sh.d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000));
+          var nextDay = new Date(y, sh.m, sh.d + 1);
+          var nightStr = nextDay.getMonth() === sh.m
+            ? sh.d + '–' + nextDay.getDate() + ' ' + FR_MONTHS_SHORT[sh.m]
+            : sh.d + ' ' + FR_MONTHS_SHORT[sh.m] + '–' + nextDay.getDate() + ' ' + FR_MONTHS_SHORT[nextDay.getMonth()];
+          best = {
+            name: sh.name,
+            days: days,
+            nightStr: nightStr,
+            moonPct: getMoonData(dt).pct
+          };
+          break;
+        }
+      }
+    }
+    var m = now.getMonth();
+    var season = (m >= 3 && m <= 8) ? 'summer' : 'winter';
+    return {
+      dateLabel: now.getDate() + ' ' + FR_MONTHS[m],
+      dateShort: now.getDate() + ' ' + FR_MONTHS_SHORT[m],
+      moon: moon,
+      season: season,
+      nextShower: best
+    };
+  }
+
+  function drawRealMoonDisk(ctx, cx, cy, r, frac, waxing) {
+    // Dark earthshine base
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.fillStyle = '#121a30';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(180, 205, 245, 0.34)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    if (frac <= 0.01) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.clip();
+
+    // Flip horizontally when waning (left limb lit instead of right limb!)
+    if (!waxing) {
+      ctx.translate(cx, cy);
+      ctx.scale(-1, 1);
+      ctx.translate(-cx, -cy);
+    }
+
+    var k = Math.cos(frac * Math.PI); // +1 at new, 0 at quarter, -1 at full
+    ctx.fillStyle = '#f3f5f8';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
+    ctx.ellipse(cx, cy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle lunar maria clipped to illuminated side
+    ctx.clip();
+    ctx.fillStyle = 'rgba(130, 144, 172, 0.22)';
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.2, cy - r * 0.18, r * 0.34, 0, TAU);
+    ctx.arc(cx + r * 0.25, cy + r * 0.14, r * 0.28, 0, TAU);
+    ctx.arc(cx + r * 0.05, cy - r * 0.35, r * 0.18, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
   // Shared Utilities
   // ---------------------------------------------------------------------------
 
@@ -312,6 +425,7 @@
 
     var state = {
       hour: 12.5,
+      playing: false,
       xray: false,
       onMoon: false,
       eclipseActive: false,
@@ -386,11 +500,13 @@
     }
 
     // Controls
+    var playBtn = makeBtn('▶ Lecture');
     var hourSlider = makeSlider('Heure', 0, 24, 0.25, state.hour, formatHour);
     var xrayBtn = makeBtn('Rayon X : voir derrière le ciel bleu');
     var moonBtn = makeBtn('Sur la Lune (sans atmosphère)');
     var eclipseBtn = makeBtn('Éclipse totale !', { accent: true });
 
+    controlsEl.appendChild(playBtn);
     controlsEl.appendChild(hourSlider.el);
     controlsEl.appendChild(makeSep());
     controlsEl.appendChild(xrayBtn);
@@ -398,14 +514,29 @@
     controlsEl.appendChild(eclipseBtn);
 
     function syncButtons() {
+      playBtn.classList.toggle('is-active', state.playing);
+      playBtn.textContent = state.playing ? '⏸ Pause' : '▶ Lecture';
       xrayBtn.classList.toggle('is-active', state.xray);
       moonBtn.classList.toggle('is-active', state.onMoon);
       eclipseBtn.classList.toggle('is-active', state.eclipseActive);
     }
 
+    playBtn.addEventListener('click', function () {
+      state.playing = !state.playing;
+      if (state.playing && state.eclipseActive) {
+        state.eclipseActive = false;
+        state.eclipseT = 0;
+      }
+      syncButtons();
+    });
+
     hourSlider.input.addEventListener('input', function () {
       state.hour = parseFloat(hourSlider.input.value);
       hourSlider.valEl.textContent = formatHour(state.hour);
+      if (state.playing) {
+        state.playing = false;
+        syncButtons();
+      }
       if (state.eclipseActive) {
         state.eclipseActive = false;
         state.eclipseT = 0;
@@ -432,6 +563,7 @@
     });
 
     eclipseBtn.addEventListener('click', function () {
+      state.playing = false;
       state.onMoon = false;
       state.xray = false;
       state.hour = 12.5;
@@ -679,6 +811,12 @@
 
       var t = now * 0.001;
 
+      // Smooth 24h day/night playback when Lecture is toggled on
+      if (state.playing && !state.eclipseActive) {
+        state.hour = (state.hour + dt * 2.1) % 24;
+        hourSlider.setValue(state.hour);
+      }
+
       // Update eclipse animation (total duration ~8.5s)
       var eclipseDarkness = 0;
       var eclipseOffset = 2.0; // in sun radii
@@ -749,30 +887,29 @@
       drawConstellation(grandeOurse, grandeOurseLinks, 'Grande Ourse', w, h, Math.max(starReveal, state.xray ? 0.85 : 0), t);
       drawConstellation(cassiopee, cassiopeeLinks, 'Cassiopée', w, h, Math.max(starReveal, state.xray ? 0.85 : 0), t);
 
-      // Night moon when sun is down (and not onMoon / not eclipse)
+      // Night moon when sun is down (real tonight's moon phase!)
       if (!state.onMoon && !state.eclipseActive && rawDay < 0.45) {
+        var tonightQ6 = getTonightSkyInfo();
         var moonVis = 1 - smoothstep(0.05, 0.45, rawDay);
         var mx = w * 0.52;
         var my = h * 0.22;
-        var mr = clamp(Math.min(w, h) * 0.035, 11, 17);
+        var mr = clamp(Math.min(w, h) * 0.038, 12, 19);
         ctx.save();
         ctx.globalAlpha = moonVis;
-        var mg = ctx.createRadialGradient(mx, my, mr * 0.3, mx, my, mr * 2.5);
-        mg.addColorStop(0, 'rgba(220, 234, 255, 0.4)');
+        var glowBoost = 0.25 + tonightQ6.moon.frac * 0.45;
+        var mg = ctx.createRadialGradient(mx, my, mr * 0.3, mx, my, mr * 2.8);
+        mg.addColorStop(0, 'rgba(220, 234, 255, ' + glowBoost.toFixed(2) + ')');
         mg.addColorStop(1, 'rgba(220, 234, 255, 0)');
         ctx.fillStyle = mg;
         ctx.beginPath();
-        ctx.arc(mx, my, mr * 2.5, 0, TAU);
+        ctx.arc(mx, my, mr * 2.8, 0, TAU);
         ctx.fill();
-        ctx.fillStyle = '#e7eefc';
-        ctx.beginPath();
-        ctx.arc(mx, my, mr, 0, TAU);
-        ctx.fill();
-        // Crescent shadow
-        ctx.fillStyle = '#070f26';
-        ctx.beginPath();
-        ctx.arc(mx + mr * 0.45, my - mr * 0.1, mr * 0.92, 0, TAU);
-        ctx.fill();
+        drawRealMoonDisk(ctx, mx, my, mr, tonightQ6.moon.frac, tonightQ6.moon.waxing);
+        ctx.font = '600 10.5px ' + FONT_FAMILY;
+        ctx.fillStyle = 'rgba(205, 224, 255, 0.84)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Lune de ce soir (' + tonightQ6.moon.pct + ' %)', mx, my + mr + 7);
         ctx.restore();
       }
 
@@ -1048,445 +1185,180 @@
   // ===========================================================================
 
   window.ELISE_SIMS.q7 = function (stageEl, controlsEl) {
-    controlsEl.innerHTML = '';
+    controlsEl.innerHTML = "";
 
-    var state = {
-      mode: 'jwst', // 'eye' | 'optical' | 'jwst'
-      lensMode: true,
-      pointerInside: false,
-      pointerX: 0.48,
-      pointerY: 0.48,
-      smoothX: 0.48,
-      smoothY: 0.48,
-      interacted: false,
-    };
-
-    // Cached static background layers per instrument for silky 60fps
-    var cacheW = 0;
-    var cacheH = 0;
-    var bgEye = document.createElement('canvas');
-    var bgOpt = document.createElement('canvas');
-    var bgJwst = document.createElement('canvas');
-
-    // Pillars of Creation geometry in normalized coordinates
-    var pillars = [
-      // Tall left pillar
-      {
-        pts: [
-          [0.24, 1.04],
-          [0.27, 0.72],
-          [0.31, 0.46],
-          [0.35, 0.25],
-          [0.40, 0.19],
-          [0.44, 0.27],
-          [0.45, 0.48],
-          [0.48, 0.76],
-          [0.52, 1.04],
-        ],
-        tip: [0.39, 0.23],
-      },
-      // Middle pillar
-      {
-        pts: [
-          [0.49, 1.04],
-          [0.52, 0.76],
-          [0.56, 0.54],
-          [0.60, 0.37],
-          [0.65, 0.34],
-          [0.68, 0.44],
-          [0.67, 0.68],
-          [0.71, 1.04],
-        ],
-        tip: [0.63, 0.37],
-      },
-      // Right shorter pillar
-      {
-        pts: [
-          [0.68, 1.04],
-          [0.72, 0.80],
-          [0.76, 0.62],
-          [0.80, 0.53],
-          [0.85, 0.56],
-          [0.86, 0.75],
-          [0.91, 1.04],
-        ],
-        tip: [0.81, 0.55],
-      },
-    ];
-
-    function isNearPillar(nx, ny) {
-      // Quick bounding envelope check for placing hidden protostars inside dust pillars
-      if (nx > 0.25 && nx < 0.47 && ny > 0.20) return true;
-      if (nx > 0.51 && nx < 0.69 && ny > 0.35) return true;
-      if (nx > 0.71 && nx < 0.88 && ny > 0.53) return true;
-      return false;
-    }
-
-    // Seeded deterministic deep-space dataset (~452 objects)
-    var rng = mulberry32(772026);
-    var tier1 = []; // ~14 naked eye stars
-    var tier2 = []; // ~122 optical telescope stars
-    var tier3 = []; // ~302 hidden infrared JWST newborn stars
-    var galaxies = []; // ~14 distant spiral/elliptical galaxies
-
-    var t1Colors = ['rgb(230,240,255)', 'rgb(255,244,218)', 'rgb(196,224,255)'];
-    for (var i = 0; i < 14; i++) {
-      var nx1 = 0.06 + rng() * 0.88;
-      var ny1 = 0.08 + rng() * 0.78;
-      // Keep naked-eye stars mostly outside the thickest pillar core
-      if (isNearPillar(nx1, ny1) && rng() < 0.75) {
-        nx1 = rng() < 0.5 ? 0.06 + rng() * 0.18 : 0.88 + rng() * 0.08;
-      }
-      tier1.push({
-        nx: nx1,
-        ny: ny1,
-        r: 1.8 + rng() * 1.4,
-        alpha: 0.78 + rng() * 0.22,
-        phase: rng() * TAU,
-        speed: 1.0 + rng() * 1.6,
-        color: t1Colors[Math.floor(rng() * t1Colors.length)],
-      });
-    }
-
-    var t2Colors = ['rgb(192,228,255)', 'rgb(235,244,255)', 'rgb(255,232,195)', 'rgb(175,212,255)'];
-    for (var j = 0; j < 122; j++) {
-      var nx2 = 0.02 + rng() * 0.96;
-      var ny2 = 0.03 + rng() * 0.94;
-      // Optical dust blocks stars behind pillars
-      if (isNearPillar(nx2, ny2) && rng() < 0.85) {
-        ny2 = 0.03 + rng() * 0.28;
-      }
-      tier2.push({
-        nx: nx2,
-        ny: ny2,
-        r: 0.65 + Math.pow(rng(), 2.2) * 1.65,
-        alpha: 0.45 + rng() * 0.55,
-        phase: rng() * TAU,
-        speed: 0.8 + rng() * 2.2,
-        color: t2Colors[Math.floor(rng() * t2Colors.length)],
-      });
-    }
-
-    var t3Colors = ['rgb(255,204,116)', 'rgb(255,152,86)', 'rgb(255,234,175)', 'rgb(255,118,92)', 'rgb(255,248,225)'];
-    for (var k = 0; k < 302; k++) {
-      var nx3, ny3;
-      // Pack ~45% of hidden newborn stars right inside and along the glowing dust pillars!
-      if (k < 138) {
-        var pChoice = k % 3;
-        if (pChoice === 0) {
-          nx3 = 0.27 + rng() * 0.21;
-          ny3 = 0.20 + rng() * 0.78;
-        } else if (pChoice === 1) {
-          nx3 = 0.52 + rng() * 0.17;
-          ny3 = 0.35 + rng() * 0.63;
-        } else {
-          nx3 = 0.71 + rng() * 0.17;
-          ny3 = 0.53 + rng() * 0.45;
-        }
-      } else {
-        nx3 = 0.02 + rng() * 0.96;
-        ny3 = 0.03 + rng() * 0.94;
-      }
-      var isBrightJWST = k < 22;
-      tier3.push({
-        nx: nx3,
-        ny: ny3,
-        r: isBrightJWST ? 1.85 + rng() * 1.25 : 0.55 + Math.pow(rng(), 2.1) * 1.45,
-        alpha: isBrightJWST ? 0.92 + rng() * 0.08 : 0.48 + rng() * 0.52,
-        phase: rng() * TAU,
-        speed: 1.0 + rng() * 2.4,
-        color: isBrightJWST ? 'rgb(255,222,148)' : t3Colors[Math.floor(rng() * t3Colors.length)],
-        spikes: isBrightJWST ? 6 : 0,
-      });
-    }
-
-    var galColors = ['rgba(255,198,136,', 'rgba(255,156,168,', 'rgba(176,216,255,', 'rgba(255,228,176,'];
-    for (var gIdx = 0; gIdx < 14; gIdx++) {
-      galaxies.push({
-        nx: 0.07 + rng() * 0.86,
-        ny: 0.08 + rng() * 0.72,
-        rx: 5 + rng() * 8,
-        ry: 2.2 + rng() * 3.8,
-        angle: rng() * Math.PI,
-        spiral: rng() > 0.35,
-        col: galColors[gIdx % galColors.length],
-      });
-    }
-
-    function tracePillarPath(c, pts, w, h) {
-      c.beginPath();
-      c.moveTo(pts[0][0] * w, pts[0][1] * h);
-      for (var i = 1; i < pts.length - 1; i++) {
-        var xc = ((pts[i][0] + pts[i + 1][0]) * 0.5) * w;
-        var yc = ((pts[i][1] + pts[i + 1][1]) * 0.5) * h;
-        c.quadraticCurveTo(pts[i][0] * w, pts[i][1] * h, xc, yc);
-      }
-      var last = pts[pts.length - 1];
-      c.lineTo(last[0] * w, last[1] * h);
-      c.closePath();
-    }
-
-    function rebuildCaches(w, h) {
-      cacheW = w;
-      cacheH = h;
-      var canvases = [bgEye, bgOpt, bgJwst];
-      for (var ci = 0; ci < canvases.length; ci++) {
-        canvases[ci].width = w;
-        canvases[ci].height = h;
-      }
-
-      // 1. Eye background (dark night sky with barest whisper of nebula)
-      var cEye = bgEye.getContext('2d');
-      var eg = cEye.createLinearGradient(0, 0, 0, h);
-      eg.addColorStop(0, '#040714');
-      eg.addColorStop(1, '#091126');
-      cEye.fillStyle = eg;
-      cEye.fillRect(0, 0, w, h);
-      var smudge = cEye.createRadialGradient(w * 0.5, h * 0.55, 10, w * 0.5, h * 0.55, Math.max(w, h) * 0.42);
-      smudge.addColorStop(0, 'rgba(65, 88, 138, 0.08)');
-      smudge.addColorStop(1, 'rgba(0,0,0,0)');
-      cEye.fillStyle = smudge;
-      cEye.fillRect(0, 0, w, h);
-
-      // 2. Optical telescope background (teal/blue ionized nebula + OPAQUE dark dust pillars)
-      var cOpt = bgOpt.getContext('2d');
-      var og = cOpt.createLinearGradient(0, 0, w, h);
-      og.addColorStop(0, '#07142b');
-      og.addColorStop(0.5, '#0d2b45');
-      og.addColorStop(1, '#15253e');
-      cOpt.fillStyle = og;
-      cOpt.fillRect(0, 0, w, h);
-
-      // Glowing optical gas clouds
-      var optClouds = [
-        [0.36, 0.25, 0.36, 'rgba(64, 184, 212, 0.30)'],
-        [0.64, 0.38, 0.34, 'rgba(72, 160, 218, 0.24)'],
-        [0.20, 0.55, 0.32, 'rgba(130, 96, 195, 0.16)'],
-        [0.80, 0.56, 0.30, 'rgba(84, 196, 206, 0.20)'],
-        [0.50, 0.78, 0.38, 'rgba(194, 138, 72, 0.14)'],
-      ];
-      for (var oc = 0; oc < optClouds.length; oc++) {
-        var cl = optClouds[oc];
-        var g = cOpt.createRadialGradient(cl[0] * w, cl[1] * h, 4, cl[0] * w, cl[1] * h, cl[2] * Math.max(w, h));
-        g.addColorStop(0, cl[3]);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        cOpt.fillStyle = g;
-        cOpt.fillRect(0, 0, w, h);
-      }
-
-      // Draw opaque dark dust pillars with bright ionized rim lighting
-      for (var pi = 0; pi < pillars.length; pi++) {
-        var pil = pillars[pi];
-        cOpt.save();
-        tracePillarPath(cOpt, pil.pts, w, h);
-        var pg = cOpt.createLinearGradient(0, pil.tip[1] * h, 0, h);
-        pg.addColorStop(0, '#2c2220');
-        pg.addColorStop(0.35, '#191418');
-        pg.addColorStop(1, '#0d0c14');
-        cOpt.fillStyle = pg;
-        cOpt.fill();
-
-        cOpt.shadowColor = 'rgba(120, 224, 255, 0.65)';
-        cOpt.shadowBlur = 12;
-        cOpt.strokeStyle = 'rgba(148, 226, 245, 0.52)';
-        cOpt.lineWidth = 2;
-        cOpt.stroke();
-        cOpt.restore();
-      }
-
-      // 3. James Webb Infrared background (transparent fiery copper/gold/crimson cosmic dust + distant galaxies!)
-      var cJw = bgJwst.getContext('2d');
-      var jg = cJw.createLinearGradient(0, 0, w, h);
-      jg.addColorStop(0, '#0a071a');
-      jg.addColorStop(0.45, '#180e28');
-      jg.addColorStop(1, '#24121e');
-      cJw.fillStyle = jg;
-      cJw.fillRect(0, 0, w, h);
-
-      var irClouds = [
-        [0.37, 0.34, 0.36, 'rgba(232, 118, 52, 0.28)'],
-        [0.62, 0.48, 0.34, 'rgba(218, 86, 82, 0.25)'],
-        [0.80, 0.66, 0.28, 'rgba(246, 158, 72, 0.22)'],
-        [0.18, 0.28, 0.30, 'rgba(84, 124, 228, 0.16)'],
-        [0.52, 0.82, 0.42, 'rgba(196, 82, 54, 0.22)'],
-      ];
-      for (var ic = 0; ic < irClouds.length; ic++) {
-        var icl = irClouds[ic];
-        var ig = cJw.createRadialGradient(icl[0] * w, icl[1] * h, 4, icl[0] * w, icl[1] * h, icl[2] * Math.max(w, h));
-        ig.addColorStop(0, icl[3]);
-        ig.addColorStop(1, 'rgba(0,0,0,0)');
-        cJw.fillStyle = ig;
-        cJw.fillRect(0, 0, w, h);
-      }
-
-      // Translucent infrared pillars with warm glowing dust veins (so newborn stars shine RIGHT THROUGH!)
-      for (var pj = 0; pj < pillars.length; pj++) {
-        var pilJ = pillars[pj];
-        cJw.save();
-        tracePillarPath(cJw, pilJ.pts, w, h);
-        var pjg = cJw.createLinearGradient(0, pilJ.tip[1] * h, 0, h);
-        pjg.addColorStop(0, 'rgba(255, 164, 78, 0.42)');
-        pjg.addColorStop(0.35, 'rgba(176, 74, 48, 0.34)');
-        pjg.addColorStop(1, 'rgba(84, 34, 46, 0.38)');
-        cJw.fillStyle = pjg;
-        cJw.fill();
-
-        cJw.shadowColor = 'rgba(255, 140, 62, 0.75)';
-        cJw.shadowBlur = 14;
-        cJw.strokeStyle = 'rgba(255, 188, 108, 0.65)';
-        cJw.lineWidth = 2;
-        cJw.stroke();
-        cJw.restore();
-
-        // Warm protostar nursery glow at pillar tips
-        var tipG = cJw.createRadialGradient(
-          pilJ.tip[0] * w,
-          pilJ.tip[1] * h,
-          2,
-          pilJ.tip[0] * w,
-          pilJ.tip[1] * h,
-          Math.min(w, h) * 0.14
-        );
-        tipG.addColorStop(0, 'rgba(255, 96, 68, 0.55)');
-        tipG.addColorStop(0.5, 'rgba(255, 168, 84, 0.18)');
-        tipG.addColorStop(1, 'rgba(0,0,0,0)');
-        cJw.fillStyle = tipG;
-        cJw.fillRect(0, 0, w, h);
-      }
-
-      // Distant spiral & elliptical galaxies (only in JWST!)
-      for (var gi = 0; gi < galaxies.length; gi++) {
-        var gal = galaxies[gi];
-        var gx = gal.nx * w;
-        var gy = gal.ny * h;
-        cJw.save();
-        cJw.translate(gx, gy);
-        cJw.rotate(gal.angle);
-        var gg = cJw.createRadialGradient(0, 0, 0.5, 0, 0, gal.rx * 1.4);
-        gg.addColorStop(0, 'rgba(255,250,235,0.92)');
-        gg.addColorStop(0.35, gal.col + '0.52)');
-        gg.addColorStop(1, gal.col + '0)');
-        cJw.fillStyle = gg;
-        cJw.scale(1, gal.ry / gal.rx);
-        cJw.beginPath();
-        cJw.arc(0, 0, gal.rx * 1.4, 0, TAU);
-        cJw.fill();
-        if (gal.spiral) {
-          cJw.strokeStyle = gal.col + '0.55)';
-          cJw.lineWidth = 0.9;
-          for (var arm = 0; arm < 2; arm++) {
-            cJw.beginPath();
-            for (var a = 0; a < 14; a++) {
-              var ang = a * 0.26 + arm * Math.PI;
-              var rad = a * (gal.rx * 0.085);
-              var px = Math.cos(ang) * rad;
-              var py = Math.sin(ang) * rad;
-              if (a === 0) cJw.moveTo(px, py);
-              else cJw.lineTo(px, py);
-            }
-            cJw.stroke();
-          }
-        }
-        cJw.restore();
-      }
-    }
-
-    var stage = createStage(stageEl, function (w, h) {
-      rebuildCaches(w, h);
-    });
+    var stage = createStage(stageEl);
     var canvas = stage.canvas;
     var ctx = stage.ctx;
-    var initSz = stage.getSize();
-    rebuildCaches(initSz.w, initSz.h);
+    canvas.style.cursor = "pointer";
 
-    // Controls
-    var btnEye = makeBtn('Œil nu');
-    var btnOpt = makeBtn('Télescope optique');
-    var btnJwst = makeBtn('James Webb (Infrarouge)', { active: true });
-    var btnLens = makeBtn('Mode Loupe (déplacer sur le ciel)', { active: true });
+    var LEVELS = [
+      { name: "👀 Œil nu, en ville", lim: 3, txt: "En ville, à l’œil nu : seulement quelques dizaines à quelques centaines d’étoiles." },
+      { name: "👀 Œil nu, campagne", lim: 6, txt: "Loin des villes : environ 3 000 étoiles visibles à la fois… et la Voie lactée !" },
+      { name: "🔭 Jumelles", lim: 9, txt: "Avec des jumelles : plus de 100 000 étoiles dans tout le ciel !" },
+      { name: "🔭 Télescope amateur", lim: 12.5, txt: "Avec un télescope d’amateur : des millions d’étoiles !" },
+      { name: "🛰️ Satellite Gaia", lim: 16, txt: "Le satellite Gaia a cartographié ~2 milliards d’étoiles… moins de 2 % de la Voie lactée !" },
+      { name: "🛰️ Télescope James Webb", lim: 21, txt: "James Webb perce la poussière en infrarouge et révèle des étoiles et galaxies très lointaines !" }
+    ];
 
-    controlsEl.appendChild(btnEye);
-    controlsEl.appendChild(btnOpt);
-    controlsEl.appendChild(btnJwst);
-    controlsEl.appendChild(makeSep());
-    controlsEl.appendChild(btnLens);
-
-    function syncButtons() {
-      btnEye.classList.toggle('is-active', state.mode === 'eye');
-      btnOpt.classList.toggle('is-active', state.mode === 'optical');
-      btnJwst.classList.toggle('is-active', state.mode === 'jwst');
-      btnLens.classList.toggle('is-active', state.lensMode);
+    function tempToRGB(k) {
+      var t = k / 100;
+      var r, g, b;
+      if (t <= 66) {
+        r = 255;
+        g = clamp(99.47 * Math.log(Math.max(1, t)) - 161.12, 0, 255);
+        b = t <= 19 ? 0 : clamp(138.52 * Math.log(Math.max(1, t - 10)) - 305.04, 0, 255);
+      } else {
+        r = clamp(329.7 * Math.pow(t - 60, -0.1332), 0, 255);
+        g = clamp(288.12 * Math.pow(t - 60, -0.0755), 0, 255);
+        b = 255;
+      }
+      return [Math.round(r), Math.round(g), Math.round(b)];
     }
 
-    btnEye.addEventListener('click', function () {
-      state.mode = 'eye';
-      syncButtons();
-    });
-    btnOpt.addEventListener('click', function () {
-      state.mode = 'optical';
-      syncButtons();
-    });
-    btnJwst.addEventListener('click', function () {
-      state.mode = 'jwst';
-      syncButtons();
-    });
-    btnLens.addEventListener('click', function () {
-      state.lensMode = !state.lensMode;
-      syncButtons();
-    });
+    function gauss(rngFn) {
+      var u = Math.max(1e-6, rngFn());
+      var v = rngFn();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+    }
 
-    function onPointerMove(e) {
+    var rng = mulberry32(772026);
+    var fieldStars = [];
+    var galaxies = [];
+    var alphaExp = 0.12;
+    var mMin = -1;
+    var mMax = 21;
+    var span = Math.pow(10, alphaExp * (mMax - mMin)) - 1;
+    for (var i = 0; i < 2600; i++) {
+      var sx = rng();
+      var sy = rng() < 0.55 ? clamp(0.5 + (sx - 0.5) * 0.55 + gauss(rng) * 0.11, 0.02, 0.98) : rng();
+      var mag = mMin + Math.log10(1 + rng() * span) / alphaExp;
+      fieldStars.push({ x: sx, y: sy, m: mag, c: tempToRGB(2800 + Math.pow(rng(), 1.5) * 12000) });
+    }
+    for (var gi = 0; gi < 16; gi++) {
+      galaxies.push({
+        x: 0.06 + rng() * 0.88,
+        y: 0.10 + rng() * 0.80,
+        s: 2.5 + rng() * 5.2,
+        e: 0.32 + rng() * 0.48,
+        a: rng() * Math.PI,
+        c: rng() < 0.5 ? [255, 210, 170] : [190, 205, 255]
+      });
+    }
+
+    var mode = "inst"; // "inst" | "game"
+    var lev = 2; // Start at Jumelles so the slider immediately feels inviting!
+    var limCur = LEVELS[lev].lim;
+
+    var game = { base: [], intruder: null, found: false, score: 0, miss: null, nextAt: 0 };
+    var nowSec = 0;
+
+    // Live dates for blink comparator photos A (yesterday) & B (today)
+    var todayD = new Date();
+    var yestD = new Date(todayD.getTime() - 86400000);
+    var labelA = "📷 Photo A · " + yestD.getDate() + " " + FR_MONTHS[yestD.getMonth()];
+    var labelB = "📷 Photo B · " + todayD.getDate() + " " + FR_MONTHS[todayD.getMonth()];
+
+    // Controls: Mode Tabs + Instrument Slider + Info Banner
+    var tabInst = makeBtn("🔭 Instruments", { active: true });
+    var tabGame = makeBtn("🎮 Jeu de l’intrus");
+    var instSlider = makeSlider("Instrument", 0, 5, 1, lev, function (v) {
+      return LEVELS[clamp(Math.round(v), 0, 5)].name;
+    });
+    var captionBar = document.createElement("div");
+    captionBar.className = "sim-tonight-bar";
+
+    controlsEl.appendChild(tabInst);
+    controlsEl.appendChild(tabGame);
+    controlsEl.appendChild(makeSep());
+    controlsEl.appendChild(instSlider.el);
+    controlsEl.appendChild(captionBar);
+
+    function newRound() {
+      var r2 = Math.random;
+      game.base = [];
+      for (var k = 0; k < 78; k++) {
+        game.base.push({ x: 0.05 + r2() * 0.9, y: 0.12 + r2() * 0.82, s: Math.pow(r2(), 2.1) });
+      }
+      var ok = false;
+      var ex = null;
+      while (!ok) {
+        ex = { x: 0.12 + r2() * 0.76, y: 0.18 + r2() * 0.68, s: 0.42 + r2() * 0.3 };
+        ok = game.base.every(function (b) { return Math.hypot(b.x - ex.x, b.y - ex.y) > 0.075; });
+      }
+      game.intruder = ex;
+      game.found = false;
+      game.miss = null;
+      if (mode === "game") {
+        captionBar.textContent = game.score
+          ? "⭐ Découvertes : " + game.score + " — trouve la nouvelle étoile qui clignote !"
+          : "👀 Compare les 2 nuits : une nouvelle étoile clignote… trouve-la et touche-la !";
+      }
+    }
+    newRound();
+
+    function setLev(v) {
+      lev = clamp(Math.round(v), 0, 5);
+      instSlider.setValue(lev);
+      if (mode === "inst") {
+        captionBar.textContent = LEVELS[lev].txt;
+      }
+    }
+
+    function setMode(m) {
+      mode = m;
+      tabInst.classList.toggle("is-active", m === "inst");
+      tabGame.classList.toggle("is-active", m === "game");
+      instSlider.el.style.display = m === "inst" ? "" : "none";
+      if (m === "inst") {
+        captionBar.textContent = LEVELS[lev].txt;
+      } else {
+        captionBar.textContent = game.score
+          ? "⭐ Découvertes : " + game.score + " — trouve la nouvelle étoile qui clignote !"
+          : "👀 Compare les 2 nuits : une nouvelle étoile clignote… trouve-la et touche-la !";
+      }
+    }
+
+    setLev(lev);
+    setMode("inst");
+
+    tabInst.addEventListener("click", function () { setMode("inst"); });
+    tabGame.addEventListener("click", function () { setMode("game"); });
+    instSlider.input.addEventListener("input", function () { setLev(parseFloat(instSlider.input.value)); });
+
+    function onPointerDown(e) {
       var rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      state.pointerX = clamp((e.clientX - rect.left) / rect.width, 0.06, 0.94);
-      state.pointerY = clamp((e.clientY - rect.top) / rect.height, 0.1, 0.9);
-      state.pointerInside = true;
-      state.interacted = true;
-    }
-
-    function onPointerLeave() {
-      state.pointerInside = false;
-    }
-
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerdown', onPointerMove);
-    canvas.addEventListener('pointerleave', onPointerLeave);
-
-    function drawView(mode, w, h, t) {
-      if (cacheW !== w || cacheH !== h) rebuildCaches(w, h);
-      if (mode === 'eye') {
-        ctx.drawImage(bgEye, 0, 0, w, h);
-      } else if (mode === 'optical') {
-        ctx.drawImage(bgOpt, 0, 0, w, h);
+      var px = e.clientX - rect.left;
+      var py = e.clientY - rect.top;
+      if (mode === "inst") {
+        setLev((lev + 1) % LEVELS.length);
+        return;
+      }
+      if (game.found) return;
+      var exx = game.intruder.x * rect.width;
+      var eyy = game.intruder.y * rect.height;
+      var hitR = Math.max(26, Math.min(rect.width, rect.height) * 0.075);
+      if (Math.hypot(px - exx, py - eyy) < hitR) {
+        game.found = true;
+        game.score += 1;
+        game.nextAt = nowSec + 2.3;
+        captionBar.textContent = "🎉 Bravo ! Tu as découvert une « nouvelle » étoile (supernova ou étoile variable) ! Découvertes : " + game.score;
       } else {
-        ctx.drawImage(bgJwst, 0, 0, w, h);
+        game.miss = { x: px, y: py, t: nowSec };
+        captionBar.textContent = "🤔 Pas là… regarde bien le point qui apparaît et disparaît !";
       }
+    }
+    canvas.addEventListener("pointerdown", onPointerDown);
 
-      // Tier 1 (always visible)
-      for (var i = 0; i < tier1.length; i++) {
-        var s1 = tier1[i];
-        var tw1 = 0.78 + 0.22 * Math.sin(t * s1.speed + s1.phase);
-        var sp1 = mode === 'jwst' ? 6 : mode === 'optical' ? 4 : 0;
-        drawStar(ctx, s1.nx * w, s1.ny * h, s1.r, s1.color, s1.alpha * tw1, sp1);
-      }
-
-      // Tier 2 (optical + JWST)
-      if (mode === 'optical' || mode === 'jwst') {
-        for (var j = 0; j < tier2.length; j++) {
-          var s2 = tier2[j];
-          var tw2 = 0.72 + 0.28 * Math.sin(t * s2.speed + s2.phase);
-          drawStar(ctx, s2.nx * w, s2.ny * h, s2.r, s2.color, s2.alpha * tw2, 0);
-        }
-      }
-
-      // Tier 3 (JWST infrared only!)
-      if (mode === 'jwst') {
-        for (var k = 0; k < tier3.length; k++) {
-          var s3 = tier3[k];
-          var tw3 = 0.75 + 0.25 * Math.sin(t * s3.speed + s3.phase);
-          drawStar(ctx, s3.nx * w, s3.ny * h, s3.r, s3.color, s3.alpha * tw3, s3.spikes);
-        }
-      }
+    function drawSoftGlow(x, y, rad, rgb, alpha) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + alpha.toFixed(3) + ")");
+      g.addColorStop(1, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, TAU);
+      ctx.fill();
     }
 
     function render(now, dt) {
@@ -1498,146 +1370,153 @@
       if (w < 2 || h < 2) return;
 
       var t = now * 0.001;
-
-      // Gentle figure-8 autonomous orbit over the Pillars when untouched
-      var autoX = 0.52 + Math.sin(t * 0.48) * 0.24;
-      var autoY = 0.48 + Math.sin(t * 0.96) * 0.14;
-      var tx = state.pointerInside ? state.pointerX : autoX;
-      var ty = state.pointerInside ? state.pointerY : autoY;
-      var follow = state.pointerInside ? Math.min(1, dt * 12) : Math.min(1, dt * 3.5);
-      state.smoothX = lerp(state.smoothX, tx, follow);
-      state.smoothY = lerp(state.smoothY, ty, follow);
+      nowSec = t;
 
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#030510";
+      ctx.fillRect(0, 0, w, h);
 
-      if (state.lensMode) {
-        // Base view: naked eye sky
-        drawView('eye', w, h, t);
+      var fs = clamp(Math.round(Math.min(w, h) * 0.03), 11, 13.5);
 
-        var lx = state.smoothX * w;
-        var ly = state.smoothY * h;
-        var lr = clamp(Math.min(w, h) * 0.27, 74, 140);
+      if (mode === "inst") {
+        var target = LEVELS[lev].lim;
+        limCur = lerp(limCur, target, 1 - Math.pow(0.02, dt));
 
-        // Clipped Telescope Lens view
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(lx, ly, lr, 0, TAU);
-        ctx.clip();
+        // City light pollution haze on level 0
+        if (lev === 0) {
+          var cg = ctx.createLinearGradient(0, h, 0, 0);
+          cg.addColorStop(0, "rgba(255, 150, 70, 0.34)");
+          cg.addColorStop(1, "rgba(255, 150, 70, 0)");
+          ctx.fillStyle = cg;
+          ctx.fillRect(0, 0, w, h);
+        }
 
-        // Slight subtle 1.05x magnification around lens center
-        ctx.translate(lx, ly);
-        ctx.scale(1.05, 1.05);
-        ctx.translate(-lx, -ly);
-        drawView(state.mode, w, h, t);
-        ctx.restore();
+        // Diagonal Milky Way glow
+        var haze = smoothstep(4.5, 8, limCur) * (1 - smoothstep(12, 18, limCur) * 0.55);
+        if (haze > 0.01) {
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.5);
+          ctx.rotate(Math.atan2(0.55 * h, w));
+          var hg = ctx.createLinearGradient(0, -h * 0.25, 0, h * 0.25);
+          hg.addColorStop(0, "rgba(180, 175, 255, 0)");
+          hg.addColorStop(0.5, "rgba(200, 195, 255, " + (0.20 * haze).toFixed(3) + ")");
+          hg.addColorStop(1, "rgba(180, 175, 255, 0)");
+          ctx.fillStyle = hg;
+          ctx.fillRect(-w, -h * 0.25, w * 2, h * 0.5);
+          ctx.restore();
+        }
 
-        // Sleek telescope lens rim
-        var ringCol =
-          state.mode === 'jwst'
-            ? 'rgba(255, 206, 112, 0.92)'
-            : state.mode === 'optical'
-              ? 'rgba(116, 224, 255, 0.92)'
-              : 'rgba(168, 190, 232, 0.72)';
+        // Deep distant galaxies revealed at JWST level
+        var gA = smoothstep(17.5, 21, limCur);
+        if (gA > 0.01) {
+          for (var gIdx = 0; gIdx < galaxies.length; gIdx++) {
+            var gal = galaxies[gIdx];
+            ctx.save();
+            ctx.translate(gal.x * w, gal.y * h);
+            ctx.rotate(gal.a);
+            ctx.scale(1, gal.e);
+            drawSoftGlow(0, 0, gal.s * 2.4, gal.c, 0.85 * gA);
+            ctx.restore();
+          }
+        }
 
-        ctx.save();
-        // Outer glow
-        var rimG = ctx.createRadialGradient(lx, ly, lr - 4, lx, ly, lr + 14);
-        rimG.addColorStop(0, ringCol.replace('0.92', '0.28').replace('0.72', '0.20'));
-        rimG.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = rimG;
-        ctx.beginPath();
-        ctx.arc(lx, ly, lr + 14, 0, TAU);
-        ctx.fill();
+        // Render stars below limiting magnitude
+        var shown = 0;
+        for (var si = 0; si < fieldStars.length; si++) {
+          var s = fieldStars[si];
+          if (s.m > limCur) continue;
+          shown++;
+          var b = clamp((limCur - s.m) / 6, 0, 1);
+          var rad = 0.5 + 2.4 * Math.pow(b, 1.55);
+          var al = 0.32 + 0.68 * b;
+          var px = s.x * w;
+          var py = s.y * h;
+          ctx.fillStyle = "rgba(" + s.c[0] + "," + s.c[1] + "," + s.c[2] + "," + al.toFixed(3) + ")";
+          if (rad < 1.1) {
+            ctx.fillRect(px, py, rad * 1.6, rad * 1.6);
+          } else {
+            ctx.beginPath();
+            ctx.arc(px, py, rad, 0, TAU);
+            ctx.fill();
+            if (b > 0.72) {
+              drawSoftGlow(px, py, rad * 3.8, s.c, 0.26);
+            }
+          }
+        }
 
-        // Main ring
-        ctx.strokeStyle = ringCol;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(lx, ly, lr, 0, TAU);
-        ctx.stroke();
-
-        // Inner subtle optical ring + tick marks
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(lx, ly, lr - 5, 0, TAU);
-        ctx.stroke();
-
-        for (var tk = 0; tk < 12; tk++) {
-          var a = (tk / 12) * TAU;
-          var r0 = lr - 5;
-          var r1 = lr + (tk % 3 === 0 ? 5 : 2.5);
-          ctx.strokeStyle = ringCol;
-          ctx.lineWidth = tk % 3 === 0 ? 1.6 : 1;
+        // Clean HUD pills
+        var pTop = drawPill(ctx, 12, 12, LEVELS[lev].name + " • " + shown.toLocaleString("fr-FR") + " étoiles sur cette image", {
+          fontSize: fs,
+          dotColor: lev >= 4 ? "#ffd166" : "#64dfdf",
+          border: lev >= 4 ? "rgba(255, 209, 102, 0.55)" : "rgba(100, 223, 223, 0.4)",
+          boundsW: w,
+          boundsH: h
+        });
+        drawPill(ctx, w - 12, h - 12, "Touche l’image ou glisse le curseur", {
+          fontSize: clamp(fs - 1.5, 10.5, 12),
+          align: "right",
+          valign: "bottom",
+          bg: "rgba(6, 12, 28, 0.76)",
+          border: "rgba(160, 195, 255, 0.28)",
+          boundsW: w,
+          boundsH: h
+        });
+      } else {
+        // Blink comparator game: Photo A vs Photo B
+        var blinkB = Math.floor(t * 1.65) % 2 === 1;
+        for (var bi = 0; bi < game.base.length; bi++) {
+          var bs = game.base[bi];
+          var br = 0.7 + 2.2 * bs.s;
+          ctx.fillStyle = "rgba(235, 244, 255, " + (0.45 + 0.55 * bs.s).toFixed(2) + ")";
           ctx.beginPath();
-          ctx.moveTo(lx + Math.cos(a) * r0, ly + Math.sin(a) * r0);
-          ctx.lineTo(lx + Math.cos(a) * r1, ly + Math.sin(a) * r1);
+          ctx.arc(bs.x * w, bs.y * h, br, 0, TAU);
+          ctx.fill();
+        }
+        if (blinkB || game.found) {
+          var ex = game.intruder;
+          var er = 0.9 + 2.3 * ex.s;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex.x * w, ex.y * h, er, 0, TAU);
+          ctx.fill();
+          if (game.found) {
+            drawSoftGlow(ex.x * w, ex.y * h, 16, [255, 240, 175], 0.85);
+          }
+        }
+        if (game.found) {
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(game.intruder.x * w, game.intruder.y * h, 18 + 3 * Math.sin(t * 6), 0, TAU);
+          ctx.stroke();
+          if (t > game.nextAt) newRound();
+        }
+        if (game.miss && t - game.miss.t < 0.6) {
+          var mp = (t - game.miss.t) / 0.6;
+          ctx.strokeStyle = "rgba(255, 107, 107, " + (1 - mp).toFixed(2) + ")";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(game.miss.x, game.miss.y, 12 + mp * 26, 0, TAU);
           ctx.stroke();
         }
 
-        // Lens caption pill at bottom (or top if near bottom edge so it never overlaps bottom hint)
-        var lensTitle =
-          state.mode === 'jwst'
-            ? 'James Webb (Infrarouge)'
-            : state.mode === 'optical'
-              ? 'Télescope optique'
-              : 'Œil nu';
-        var putCaptionAbove = ly + lr + 38 > h - 26;
-        drawPill(ctx, lx, putCaptionAbove ? ly - lr - 10 : ly + lr + 10, lensTitle, {
-          fontSize: 11,
-          align: 'center',
-          valign: putCaptionAbove ? 'bottom' : 'top',
-          border: ringCol,
+        drawPill(ctx, 12, 12, blinkB ? labelB : labelA, {
+          fontSize: fs,
+          dotColor: blinkB ? "#ffd166" : "#64dfdf",
+          color: blinkB ? "#fff3c4" : "#d8f5ff",
+          border: blinkB ? "rgba(255, 209, 102, 0.55)" : "rgba(100, 223, 223, 0.45)",
           boundsW: w,
-          boundsH: h,
+          boundsH: h
         });
-        ctx.restore();
-      } else {
-        drawView(state.mode, w, h, t);
-      }
-
-      // Live HUD pill (top-left)
-      var fs = clamp(Math.round(Math.min(w, h) * 0.028), 11, 13);
-      var hudText, hudDot, hudBorder;
-      if (state.mode === 'eye') {
-        hudText = 'Œil nu : ~14 étoiles visibles';
-        hudDot = '#b8ccff';
-        hudBorder = 'rgba(165, 192, 240, 0.45)';
-      } else if (state.mode === 'optical') {
-        hudText = 'Télescope optique : ~136 étoiles (poussière opaque)';
-        hudDot = '#6ce2ff';
-        hudBorder = 'rgba(108, 226, 255, 0.52)';
-      } else {
-        hudText = 'James Webb (IR) : ~440 étoiles + 14 galaxies !';
-        hudDot = '#ffc966';
-        hudBorder = 'rgba(255, 201, 102, 0.62)';
-      }
-
-      drawPill(ctx, 12, 12, hudText, {
-        fontSize: fs,
-        dotColor: hudDot,
-        border: hudBorder,
-        boundsW: w,
-        boundsH: h,
-      });
-
-      if (state.lensMode) {
-        drawPill(
-          ctx,
-          w - 12,
-          h - 12,
-          state.interacted ? 'La poussière cache des étoiles naissantes' : 'Déplace la loupe sur le ciel !',
-          {
-            fontSize: clamp(fs - 1, 11, 12),
-            align: 'right',
-            valign: 'bottom',
-            bg: 'rgba(6, 12, 28, 0.72)',
-            border: 'rgba(160, 195, 255, 0.3)',
-            boundsW: w,
-            boundsH: h,
-          }
-        );
+        drawPill(ctx, w - 12, 12, "⭐ " + game.score, {
+          fontSize: fs,
+          align: "right",
+          border: "rgba(255, 209, 102, 0.5)",
+          color: "#ffd166",
+          boundsW: w,
+          boundsH: h
+        });
       }
 
       ctx.restore();
@@ -1671,9 +1550,7 @@
     function destroy() {
       destroyed = true;
       stop();
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerdown', onPointerMove);
-      canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener("pointerdown", onPointerDown);
       stage.destroy();
     }
 
@@ -1691,9 +1568,11 @@
     var canvas = stage.canvas;
     var ctx = stage.ctx;
 
+    var tonight = getTonightSkyInfo();
     var state = {
-      season: 'summer', // 'summer' | 'winter'
-      moonPhase: 15, // 0..100
+      season: tonight.season, // 'summer' | 'winter' (matches tonight's real season!)
+      moonPhase: tonight.moon.pct, // 0..100 (matches tonight's real moon!)
+      waxing: tonight.moon.waxing,
       location: 'campagne', // 'ville' | 'campagne' | 'montagne'
     };
 
@@ -1756,8 +1635,22 @@
     var nextMeteorIn = 1.2;
 
     // Controls
-    var btnSummer = makeBtn('Été (Août)', { active: true });
-    var btnWinter = makeBtn('Hiver (Janvier)');
+    var tonightBar = document.createElement('div');
+    tonightBar.className = 'sim-tonight-bar';
+    var ns = tonight.nextShower;
+    var whenTxt = ns
+      ? (ns.days === 0 ? 'ce soir !' : ns.days === 1 ? 'demain !' : 'dans ' + ns.days + ' jours')
+      : '';
+    var showerHtml = ns
+      ? ' • 🌠 <strong>' + ns.name + '</strong> (' + ns.nightStr + ', ' + whenTxt + ' — Lune ' + ns.moonPct + ' %' + (ns.moonPct <= 35 ? ' 👍' : '') + ')'
+      : '';
+    tonightBar.innerHTML =
+      '<span>🌙 <strong>Ce soir (' + tonight.dateShort + ') :</strong> ' + tonight.moon.name + ' (' + tonight.moon.pct + ' %)' + showerHtml + '</span>';
+    controlsEl.appendChild(tonightBar);
+
+    var btnTonight = makeBtn('🌙 Ce soir (' + tonight.moon.pct + ' %)', { accent: true });
+    var btnSummer = makeBtn('Été (Août)', { active: state.season === 'summer' });
+    var btnWinter = makeBtn('Hiver (Janvier)', { active: state.season === 'winter' });
     var moonSlider = makeSlider('Phase de la Lune', 0, 100, 1, state.moonPhase, function (v) {
       return Math.round(v) + '%';
     });
@@ -1765,6 +1658,7 @@
     var btnCountry = makeBtn('Campagne', { active: true });
     var btnMountain = makeBtn('Montagne');
 
+    controlsEl.appendChild(btnTonight);
     controlsEl.appendChild(btnSummer);
     controlsEl.appendChild(btnWinter);
     controlsEl.appendChild(makeSep());
@@ -1781,6 +1675,14 @@
       btnCountry.classList.toggle('is-active', state.location === 'campagne');
       btnMountain.classList.toggle('is-active', state.location === 'montagne');
     }
+
+    btnTonight.addEventListener('click', function () {
+      state.season = tonight.season;
+      state.moonPhase = tonight.moon.pct;
+      state.waxing = tonight.moon.waxing;
+      moonSlider.setValue(state.moonPhase);
+      syncButtons();
+    });
 
     btnSummer.addEventListener('click', function () {
       state.season = 'summer';
@@ -1850,48 +1752,7 @@
         ctx.fill();
       }
 
-      // Dark disk (earthshine)
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, TAU);
-      ctx.fillStyle = '#121a30';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(180, 205, 245, 0.28)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Illuminated part via accurate waxing terminator geometry
-      if (p > 0.01) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, TAU);
-        ctx.clip();
-
-        // Lit right half
-        ctx.fillStyle = '#f3f5f8';
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
-        // Terminator ellipse (counterclockwise=true when k>0 carves right-limb crescent; false when k<0 bulges left for gibbous/full)
-        var k = Math.cos(p * Math.PI); // 1 at new, 0 at quarter, -1 at full
-        ctx.ellipse(cx, cy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0);
-        ctx.closePath();
-        ctx.fill();
-
-        // Subtle lunar maria shading clipped to illuminated face only
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
-        ctx.ellipse(cx, cy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0);
-        ctx.closePath();
-        ctx.clip();
-        ctx.fillStyle = 'rgba(130, 144, 172, 0.22)';
-        ctx.beginPath();
-        ctx.arc(cx - r * 0.2, cy - r * 0.18, r * 0.34, 0, TAU);
-        ctx.arc(cx + r * 0.25, cy + r * 0.14, r * 0.28, 0, TAU);
-        ctx.arc(cx + r * 0.05, cy - r * 0.35, r * 0.18, 0, TAU);
-        ctx.fill();
-        ctx.restore();
-        ctx.restore();
-      }
+      drawRealMoonDisk(ctx, cx, cy, r, p, state.waxing);
 
       // Concise lunar phase name below Moon
       var phaseName =

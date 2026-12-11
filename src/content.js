@@ -180,7 +180,7 @@ window.ELISE_CONTENT = {
         {
           icon: "⚡",
           lead: "Un peu de masse devient lumière",
-          text: "Le nouvel atome d'hélium est légèrement plus léger que les 4 hydrogènes de départ : la différence se transforme en énergie pure (E = mc²)."
+          text: "Le nouvel atome d'hélium est légèrement plus léger que les 4 hydrogènes de départ : la différence se transforme en énergie pure et en lumière !"
         },
         {
           icon: "🚫",
@@ -234,7 +234,7 @@ window.ELISE_CONTENT = {
       funFact:
         "Avec un télescope bien pointé (et surtout jamais vers le Soleil !), les astronomes peuvent observer des étoiles très brillantes comme Sirius ou des planètes comme Vénus en plein après-midi !",
       interactionHint:
-        "Fais glisser le Soleil du jour à la nuit, puis essaie les modes « Sans atmosphère (Lune) », « Éclipse totale » et « Rayon X » !",
+        "Appuie sur ▶ Lecture ou glisse l'heure du jour à la nuit, puis teste « Rayon X », « Sur la Lune » et « Éclipse totale » !",
       physicistNotes: [
         "Phénomène physique : diffusion de Rayleigh (les molécules de l'air diffusent beaucoup plus la lumière bleue, courte longueur d'onde, que le rouge).",
         "Sécurité à rappeler avec le sourire : on ne regarde JAMAIS le Soleil directement, ni aux jumelles ni au télescope.",
@@ -273,7 +273,7 @@ window.ELISE_CONTENT = {
       funFact:
         "Dans notre seule Voie lactée, il naît environ 2 à 3 nouvelles étoiles par an — et dans tout l'Univers observable, il s'en allume plusieurs milliers chaque seconde !",
       interactionHint:
-        "Déplace la lentille du télescope et passe de l'Œil nu au Télescope puis au James Webb Infrarouge pour percer les nuages de poussière !",
+        "Fais glisser le curseur d'instrument de l'Œil nu au James Webb pour révéler des milliers d'étoiles, puis teste le « Jeu de l'intrus » !",
       physicistNotes: [
         "Chiffres solides : ~2 500 à 3 000 étoiles visibles à l'œil nu depuis un hémisphère sous un ciel parfait ; ~100–400 milliards dans la Voie lactée ; mission ESA Gaia ≈ 2 milliards d'étoiles mesurées.",
         "Anecdote géniale pour 12 ans : même des citoyens (projets de science participative comme Backyard Worlds) aident la NASA à découvrir des naines brunes et des étoiles proches !",

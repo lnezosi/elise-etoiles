@@ -3157,7 +3157,7 @@
         ctx.restore();
       }
 
-      // 5. Fusion Golden Flashes + "E = mc²"
+      // 5. Fusion Golden Flashes
       for (var fIdx = 0; fIdx < flashes.length; fIdx++) {
         var fl = flashes[fIdx];
         var ft = fl.age / fl.maxAge;
@@ -3182,16 +3182,6 @@
           ctx.arc(fx, fy, br * 0.85, 0, Math.PI * 2);
           ctx.stroke();
         }
-
-        var txtAlpha = ft < 0.15 ? ft / 0.15 : clamp(1 - (ft - 0.35) / 0.65, 0, 1);
-        ctx.save();
-        ctx.globalAlpha = txtAlpha;
-        ctx.font = '800 13px ' + FONT_FAMILY;
-        ctx.fillStyle = '#fef08a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('E = mc²', fx, fy - 16 - ft * 24);
-        ctx.restore();
       }
 
       // 6. Wavy Golden Photons radiating outward into space
