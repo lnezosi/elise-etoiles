@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050816">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Présentation interactive sur les étoiles, préparée pour l'interview du Projet Cap'ten d'Élise.">
+<title>Les étoiles — Projet Cap'ten d'Élise</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6l12 30 32 2-25 20 8 32-27-18-27 18 8-32L6 38l32-2z' fill='%23ffd166'/%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div id="app">
+  <header class="topbar">
+    <button class="iconbtn" id="menuBtn" type="button" aria-label="Ouvrir le sommaire" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span class="lbl">Sommaire</span>
+    </button>
+    <div class="topttl" id="topTitle">Les étoiles</div>
+    <div class="counter" id="counter" aria-live="polite">1 / 13</div>
+    <button class="iconbtn" id="fsBtn" type="button" aria-label="Plein écran" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </button>
+  </header>
+
+  <main id="deck">
+
+    <!-- ============ ACCUEIL ============ -->
+    <section class="slide" id="accueil" data-title="Accueil" tabindex="-1">
+      <div class="slide-inner hero">
+        <p class="kicker">Projet Cap'ten d'Élise · Interview scientifique</p>
+        <h1 class="title-big">Les étoiles<span class="spark" aria-hidden="true">✦</span></h1>
+        <p class="lead">9 grandes questions sur le ciel… et des expériences à toucher du doigt pour comprendre comment fonctionne l'Univers.</p>
+        <div class="hero-actions">
+          <button class="btn big" type="button" data-go="questions">C'est parti&nbsp;! ✨</button>
+          <button class="btn ghost" type="button" data-go="q1">Aller à la question 1</button>
+        </div>
+        <ul class="hint-list">
+          <li><span aria-hidden="true">👆</span><span>Les dessins animés sont <b>interactifs</b> : touche, glisse, appuie sur les boutons.</span></li>
+          <li><span aria-hidden="true">↔️</span><span>Pour changer de page : flèches <kbd>←</kbd> <kbd>→</kbd>, les boutons en bas, ou glisse ton doigt.</span></li>
+          <li><span aria-hidden="true">🌙</span><span>Fonctionne sans Internet, sur ordinateur, tablette et téléphone.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ LES QUESTIONS D'ÉLISE ============ -->
+    <section class="slide" id="questions" data-title="Les questions d'Élise" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead">
+          <div class="qnum" aria-hidden="true">?</div>
+          <div><small>Interview · Projet Cap'ten</small><h2>Les questions d'Élise</h2></div>
+        </div>
+        <p class="intro">Les questions de la fiche d'Élise. Coche-les au fur et à mesure de l'interview ✔️, et touche une question «&nbsp;Informatif&nbsp;» pour ouvrir sa réponse illustrée.</p>
+        <div class="sheet">
+          <div class="col">
+            <h3>Personnelles</h3>
+            <div class="checks" data-group="perso">
+              <label class="check"><input type="checkbox"><span>Quel âge avez-vous ?</span></label>
+              <label class="check"><input type="checkbox"><span>Avez-vous des enfants ?</span></label>
+              <label class="check"><input type="checkbox"><span>Où habitez-vous ?</span></label>
+              <label class="check"><input type="checkbox"><span>Avez-vous d'autres passions ?</span></label>
+              <label class="check"><input type="checkbox"><span>En quoi consiste votre métier ?</span></label>
+              <label class="check"><input type="checkbox"><span>Avez-vous un animal de compagnie ?</span></label>
+            </div>
+          </div>
+          <div class="col">
+            <h3>Personnelles, en rapport avec le sujet</h3>
+            <div class="checks" data-group="sujet">
+              <label class="check"><input type="checkbox"><span>Pourquoi êtes-vous passionné par les étoiles ?</span></label>
+              <label class="check"><input type="checkbox"><span>Est-ce que vous regardiez les étoiles filantes quand vous étiez petit ?</span></label>
+              <label class="check"><input type="checkbox"><span>Avez-vous une étoile préférée ?</span></label>
+              <label class="check"><input type="checkbox"><span>Quel est votre endroit préféré pour observer les étoiles ?</span></label>
+              <label class="check"><input type="checkbox"><span>Avez-vous un télescope chez vous ?</span></label>
+              <label class="check"><input type="checkbox"><span>Si vous découvrez une étoile, quel nom aimeriez-vous lui donner ?</span></label>
+              <label class="check"><input type="checkbox"><span>Avez-vous une anecdote rigolote, en lien avec les étoiles, à me raconter ?</span></label>
+            </div>
+          </div>
+          <div class="col col-info">
+            <h3>Informatif — pour apprendre quelque chose sur le sujet</h3>
+            <button class="qlink" type="button" data-go="q1"><span class="n">1</span><span>Qu'est-ce qu'une étoile ?</span></button>
+            <button class="qlink" type="button" data-go="q2"><span class="n">2</span><span>À quelle distance sont à peu près les étoiles par rapport à la Terre ?</span></button>
+            <button class="qlink" type="button" data-go="q3"><span class="n">3</span><span>Quelle est la différence entre une étoile et une étoile filante ?</span></button>
+            <button class="qlink" type="button" data-go="q4"><span class="n">4</span><span>Comment se forment les étoiles ?</span></button>
+            <button class="qlink" type="button" data-go="q5"><span class="n">5</span><span>Pourquoi les étoiles brillent-elles ?</span></button>
+            <button class="qlink" type="button" data-go="q6"><span class="n">6</span><span>Est-ce que les étoiles brillent le jour et la nuit ?</span></button>
+            <button class="qlink" type="button" data-go="q7"><span class="n">7</span><span>Peut-on encore découvrir de nouvelles étoiles ?</span></button>
+            <button class="qlink" type="button" data-go="q8"><span class="n">8</span><span>Quelle est la meilleure période pour regarder les étoiles ?</span></button>
+            <button class="qlink" type="button" data-go="q9"><span class="n">9</span><span>Est-ce qu'on voit les mêmes étoiles à différents endroits de la Terre ?</span></button>
+          </div>
+        </div>
+        <p class="caption center"><button class="linkbtn" type="button" id="resetChecks">Décocher tout</button></p>
+      </div>
+    </section>
+
+    <!-- ============ Q1 ============ -->
+    <section class="slide" id="q1" data-title="1 · Qu'est-ce qu'une étoile ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">1</div><div><small>Question 1</small><h2>Qu'est-ce qu'une étoile ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p>Une étoile est une <b>gigantesque boule de gaz brûlant</b> qui <b>fabrique sa propre lumière</b>. Et tu en connais une très bien&nbsp;: <b>le Soleil</b>&nbsp;! C'est simplement l'étoile la plus proche de nous. Les petits points de la nuit sont d'autres «&nbsp;soleils&nbsp;», tellement lointains qu'ils paraissent minuscules.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🧪 Fabrique ton étoile</div>
+              <div class="stage"><canvas id="c1" aria-label="Une étoile dessinée, dont la couleur et la taille changent avec sa masse"></canvas></div>
+              <label class="range"><span class="rl"><span>Masse de l'étoile</span><b id="m1v">1 × Soleil</b></span>
+                <input type="range" id="m1" min="0" max="1000" value="370" aria-label="Masse de l'étoile"></label>
+              <div class="chips" id="m1chips">
+                <button class="chip" type="button" data-m="0.12">🔴 Naine rouge</button>
+                <button class="chip" type="button" data-m="1">🟡 Le Soleil</button>
+                <button class="chip" type="button" data-m="2.06">⚪ Sirius</button>
+                <button class="chip" type="button" data-m="25">🔵 Géante bleue</button>
+              </div>
+              <label class="toggle"><input type="checkbox" id="f1" checked><span>Montrer les deux forces en équilibre</span></label>
+              <dl class="readout" id="r1"></dl>
+              <p class="caption">Plus une étoile est lourde, plus elle est chaude, bleue et brillante… et plus elle vit vite&nbsp;! (Valeurs approximatives, pour des étoiles «&nbsp;adultes&nbsp;».)</p>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">🧪</span><span><b>De quoi est-elle faite ?</b> Surtout d'<b>hydrogène</b> (environ ¾) et d'<b>hélium</b> (environ ¼). Ce n'est ni solide, ni liquide&nbsp;: c'est un gaz si chaud qu'il devient un <b>plasma</b>, un état de la matière où les atomes sont «&nbsp;cassés&nbsp;».</span></li>
+              <li><span class="em">⚖️</span><span><b>Un combat permanent.</b> La <b>gravité</b> tire toute la matière vers le centre, tandis que la <b>pression</b> du gaz brûlant pousse vers l'extérieur. Quand les deux forces sont à égalité, l'étoile reste stable… pendant des milliards d'années.</span></li>
+              <li><span class="em">📏</span><span><b>Énorme&nbsp;!</b> Le Soleil est <b>109 fois plus large</b> que la Terre&nbsp;: on pourrait y ranger environ <b>1,3 million de Terres</b>. Et certaines étoiles sont des centaines de fois plus grandes que lui.</span></li>
+              <li><span class="em">🪐</span><span><b>Étoile ou planète ?</b> Une planète (comme la Terre ou Jupiter) ne fabrique pas de lumière&nbsp;: elle renvoie celle de son étoile, comme un miroir. Une étoile, elle, produit sa propre lumière.</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>La <b>couleur</b> d'une étoile est un thermomètre&nbsp;! Les étoiles <b>rouges</b> sont les plus «&nbsp;froides&nbsp;» (environ 3&nbsp;000&nbsp;°C en surface), les <b>jaunes</b> comme le Soleil sont à environ 5&nbsp;500&nbsp;°C, et les <b>bleues</b> dépassent 20&nbsp;000&nbsp;°C. C'est l'inverse des robinets&nbsp;: dans le ciel, le bleu est plus chaud que le rouge.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q2 ============ -->
+    <section class="slide" id="q2" data-title="2 · À quelle distance ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">2</div><div><small>Question 2</small><h2>À quelle distance sont à peu près les étoiles par rapport à la Terre ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p><b>Très, très loin&nbsp;!</b> À part le Soleil (150 millions de km), l'étoile la plus proche, <b>Proxima du Centaure</b>, est à environ <b>40&nbsp;000 milliards de kilomètres</b>. Sa lumière, qui file pourtant à 300&nbsp;000&nbsp;km par seconde, met <b>plus de 4 ans</b> pour arriver jusqu'à nous.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🚀 Voyage à la vitesse de la lumière</div>
+              <div class="stage sq"><canvas id="c2" aria-label="Échelle des distances depuis la Terre jusqu'à la galaxie d'Andromède"></canvas></div>
+              <div class="chips" id="d2chips"></div>
+              <dl class="readout" id="r2"></dl>
+              <p class="caption">Choisis une destination. Attention, l'échelle est spéciale&nbsp;: à chaque petit trait, on va <b>10 fois plus loin</b>&nbsp;!</p>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">💡</span><span><b>L'année-lumière.</b> Pour ne pas se perdre dans tous ces zéros, les astronomes comptent en <b>années-lumière</b>&nbsp;: c'est la distance parcourue par la lumière en un an, soit environ <b>9&nbsp;500 milliards de km</b>. Proxima est à 4,2 années-lumière.</span></li>
+              <li><span class="em">🌌</span><span>Les étoiles que tu vois la nuit sont en général entre <b>quelques années-lumière</b> et <b>quelques milliers d'années-lumière</b>.</span></li>
+              <li><span class="em">⏳</span><span><b>Regarder loin, c'est regarder dans le passé.</b> Quand tu regardes Bételgeuse, l'épaule rouge d'Orion, tu vois une lumière partie il y a environ 550 ans, à l'époque de Christophe Colomb&nbsp;!</span></li>
+              <li><span class="em">🎾</span><span><b>Une maquette ?</b> Si le Soleil était une balle de tennis à Paris, la Terre serait un grain de sable à 7&nbsp;m… et Proxima serait une petite bille à près de 2&nbsp;000&nbsp;km, vers Athènes&nbsp;!</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>Même la lumière du Soleil met <b>8 minutes et 20 secondes</b> pour arriver jusqu'à nous. Si le Soleil s'éteignait d'un coup (pas de panique, ça n'arrivera pas&nbsp;!), on ne s'en apercevrait que 8 minutes plus tard.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q3 ============ -->
+    <section class="slide" id="q3" data-title="3 · Étoile ou étoile filante ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">3</div><div><small>Question 3</small><h2>Quelle est la différence entre une étoile et une étoile filante ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p>Une étoile filante… <b>n'est pas une étoile du tout&nbsp;!</b> C'est un <b>minuscule grain de poussière</b> venu de l'espace (souvent plus petit qu'un grain de sable) qui entre dans l'atmosphère à toute vitesse. Il chauffe tellement qu'il se vaporise et <b>fait briller l'air</b>, vers <b>100&nbsp;km au-dessus de nos têtes</b>, puis disparaît en une seconde. Une vraie étoile, elle, est un soleil géant à des milliers de milliards de km.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🌠 Touche le ciel pour lancer une étoile filante</div>
+              <div class="duo">
+                <div class="stage duo-a"><canvas id="c3a" aria-label="Ciel nocturne : touche pour lancer une étoile filante"></canvas></div>
+                <div class="stage duo-b"><canvas id="c3b" aria-label="Vue de côté de l'atmosphère avec l'altitude des étoiles filantes"></canvas></div>
+              </div>
+              <p class="caption">Le ciel, c'est ce que tu vois. La vue de côté montre ce qui se passe vraiment&nbsp;: le grain de poussière s'allume entre 120 et 80&nbsp;km d'altitude, bien plus bas que la Station spatiale.</p>
+              <div class="tablewrap">
+                <table class="cmp">
+                  <thead><tr><th></th><th>⭐ Étoile</th><th>🌠 Étoile filante</th></tr></thead>
+                  <tbody>
+                    <tr><th>C'est quoi ?</th><td>Une boule de gaz géante qui fabrique sa lumière</td><td>Un grain de poussière qui se vaporise dans l'air</td></tr>
+                    <tr><th>Taille</th><td>Des millions de km (Soleil : 1,4 million de km)</td><td>Grain de sable… parfois petit caillou</td></tr>
+                    <tr><th>Distance</th><td>Des milliers de milliards de km</td><td>Environ 100 km</td></tr>
+                    <tr><th>Durée</th><td>Des millions à des milliards d'années</td><td>Moins d'une seconde</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">🔄</span><span><b>Météoroïde → Météore → Météorite&nbsp;:</b> dans l'espace, le caillou s'appelle un <b>météoroïde</b>&nbsp;; la traînée de lumière dans l'atmosphère est un <b>météore</b>&nbsp;; et s'il reste un morceau solide qui touche le sol, c'est une <b>météorite</b>.</span></li>
+              <li><span class="em">💥</span><span><b>Étoile filante vs Bolide&nbsp;:</b> on distingue deux types de météores&nbsp;: l'<b>étoile filante</b> (grain de sable &lt;&nbsp;1&nbsp;mm qui se volatilise entièrement au-dessus de 100&nbsp;km) et le <b>bolide</b> (caillou de quelques cm à dm, plus brillant que Vénus, qui se fragmente vers 70–50&nbsp;km puis chute sans lumière en «&nbsp;vol obscur&nbsp;» avant de pouvoir laisser une météorite).</span></li>
+              <li><span class="em">⚡</span><span><b>À toute vitesse&nbsp;:</b> ces grains arrivent entre <b>11 et 72&nbsp;km/s</b> (jusqu'à 260&nbsp;000&nbsp;km/h)&nbsp;! Ils compriment et chauffent l'air devant eux. Les <b>essaims</b> (Perséides en août, <b>Géminides</b> en décembre) se produisent quand la Terre traverse les poussières laissées par une comète ou un astéroïde.</span></li>
+              <li><span class="em">📏</span><span><b>Pour comparer&nbsp;:</b> si les étoiles filantes étaient à 1&nbsp;cm de toi, l'étoile la plus proche serait à 4 millions de km… dix fois plus loin que la Lune&nbsp;!</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>Le mot <b>météore</b> vient du grec <i>metéôros</i> («&nbsp;en haut dans le ciel&nbsp;») — c'est la même origine que la <b>météorologie</b>&nbsp;! En météo, la pluie (<i>hydrométéore</i>), la foudre et les aurores (<i>électrométéores</i>), les arcs-en-ciel (<i>photométéores</i>) et les poussières (<i>lithométéores</i>) sont eux aussi appelés des météores&nbsp;!</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q4 ============ -->
+    <section class="slide" id="q4" data-title="4 · Comment se forment les étoiles ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">4</div><div><small>Question 4</small><h2>Comment se forment les étoiles ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p>Les étoiles naissent dans d'immenses <b>nuages froids de gaz et de poussière</b>, appelés <b>nébuleuses</b>. La <b>gravité</b> rassemble petit à petit la matière en boules de plus en plus serrées et chaudes. Quand le cœur atteint environ <b>10 millions de degrés</b>, la <b>fusion nucléaire s'allume</b>&nbsp;: une étoile est née&nbsp;!</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🎬 La naissance d'une étoile</div>
+              <div class="stage"><canvas id="c4" aria-label="Animation : un nuage de gaz s'effondre, forme un disque, une étoile s'allume et des planètes apparaissent"></canvas></div>
+              <div class="stagebox" id="st4" aria-live="polite"></div>
+              <div class="row">
+                <button class="btn small" type="button" id="p4">⏸ Pause</button>
+                <label class="range grow"><span class="rl"><span>Le temps qui passe</span><b id="t4">Départ</b></span>
+                  <input type="range" id="s4" min="0" max="1000" value="0" aria-label="Avancement de la naissance de l'étoile"></label>
+              </div>
+              <p class="caption">Fais glisser le temps vers l'avant… ou vers l'arrière&nbsp;! (Les durées sont des ordres de grandeur pour une étoile comme le Soleil.)</p>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">💥</span><span><b>Un coup de pouce&nbsp;:</b> souvent, il faut une petite secousse pour lancer l'effondrement, par exemple l'onde de choc d'une étoile qui explose (une <b>supernova</b>) ou la collision de deux nuages.</span></li>
+              <li><span class="em">⛸️</span><span><b>Comme une patineuse&nbsp;:</b> en se contractant, le nuage tourne de plus en plus vite (comme une patineuse qui ramène ses bras) et s'aplatit en <b>disque</b>. Le centre devient l'étoile&nbsp;; dans le disque se forment… des <b>planètes</b>&nbsp;! C'est ainsi que sont nés le Soleil et la Terre, il y a <b>4,6 milliards d'années</b>.</span></li>
+              <li><span class="em">👨‍👩‍👧</span><span><b>En famille&nbsp;:</b> les étoiles naissent en groupes, appelés <b>amas</b>. Les <b>Pléiades</b>, visibles en ce moment le soir, sont un amas de jeunes étoiles d'environ 100 millions d'années.</span></li>
+              <li><span class="em">🔭</span><span><b>Une pouponnière d'étoiles visible à l'œil nu&nbsp;:</b> la <b>nébuleuse d'Orion</b>, juste sous la «&nbsp;ceinture&nbsp;» d'Orion, à 1&nbsp;350 années-lumière. Avec des jumelles, en hiver, c'est magnifique&nbsp;!</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p><b>Nous sommes des poussières d'étoiles&nbsp;!</b> Le carbone de tes cellules, l'oxygène que tu respires et le fer de ton sang ont été fabriqués dans d'anciennes étoiles et dans leurs explosions, bien avant la naissance du Soleil.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q5 ============ -->
+    <section class="slide" id="q5" data-title="5 · Pourquoi brillent-elles ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">5</div><div><small>Question 5</small><h2>Pourquoi les étoiles brillent-elles ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p>Parce qu'elles <b>fabriquent de l'énergie dans leur cœur</b>&nbsp;! Au centre du Soleil, il fait environ <b>15 millions de degrés</b>. Les noyaux d'<b>hydrogène</b> s'y cognent si fort qu'ils <b>fusionnent</b> pour former de l'<b>hélium</b>. Cette <b>fusion nucléaire</b> libère une énergie gigantesque, qui finit par sortir de l'étoile sous forme de <b>lumière et de chaleur</b>.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🔥 Dans le cœur d'une étoile</div>
+              <div class="stage"><canvas id="c5" aria-label="Simulation de noyaux d'hydrogène qui fusionnent en hélium quand la température est assez haute"></canvas></div>
+              <div class="status" id="st5" aria-live="polite"></div>
+              <label class="range"><span class="rl"><span>Température du cœur</span><b id="T5v">3 millions °C</b></span>
+                <input type="range" id="T5" min="1" max="30" value="3" step="1" aria-label="Température du cœur, en millions de degrés"></label>
+              <div class="legend">
+                <span><i style="background:#ff6b6b"></i>Hydrogène</span>
+                <span><i style="background:#c59bff"></i>Hélium léger (étape intermédiaire)</span>
+                <span><i style="background:#ffd166"></i>Hélium</span>
+                <span><i class="ph"></i>Lumière</span>
+              </div>
+              <p class="caption">Monte la température&nbsp;! En dessous de ~10 millions de degrés, les noyaux se repoussent et rebondissent. (Modèle simplifié&nbsp;: en vrai, il faut plusieurs étapes pour transformer 4 hydrogènes en 1 hélium.)</p>
+              <div class="viz-title">🏃 Le long voyage de la lumière</div>
+              <div class="stage wide"><canvas id="c5b" aria-label="Un grain de lumière zigzague dans le Soleil puis file vers la Terre"></canvas></div>
+              <p class="caption">La lumière rebondit des milliards de fois avant de sortir du Soleil (animation très accélérée, distances pas à l'échelle).</p>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">🚫🔥</span><span><b>Ce n'est pas un feu&nbsp;!</b> Un feu a besoin d'oxygène, et un Soleil qui brûlerait comme du charbon se serait éteint en quelques milliers d'années. La fusion, elle, peut durer des <b>milliards d'années</b>.</span></li>
+              <li><span class="em">🧲</span><span><b>Il faut forcer&nbsp;:</b> les noyaux d'hydrogène ont la même charge électrique, alors ils se repoussent. Il faut une chaleur et une pression énormes pour les obliger à se coller.</span></li>
+              <li><span class="em">⚛️</span><span><b>E = mc²&nbsp;:</b> 4 noyaux d'hydrogène donnent 1 noyau d'hélium… qui pèse un tout petit peu moins lourd (0,7&nbsp;% de moins)&nbsp;! La masse «&nbsp;disparue&nbsp;» s'est transformée en énergie. C'est la célèbre formule d'Einstein.</span></li>
+              <li><span class="em">🏭</span><span><b>Une usine géante&nbsp;:</b> chaque seconde, le Soleil transforme environ <b>600 millions de tonnes</b> d'hydrogène en hélium, et environ 4 millions de tonnes deviennent de la lumière. Il a encore de quoi briller pendant environ <b>5 milliards d'années</b>.</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>L'énergie de la lumière qui te réchauffe aujourd'hui a été produite au cœur du Soleil il y a <b>des dizaines de milliers d'années</b>&nbsp;! Elle a mis tout ce temps à se frayer un chemin jusqu'à la surface en rebondissant dans tous les sens… puis seulement 8 minutes pour venir jusqu'à toi.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q6 ============ -->
+    <section class="slide" id="q6" data-title="6 · Le jour et la nuit ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">6</div><div><small>Question 6</small><h2>Est-ce que les étoiles brillent le jour et la nuit ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p><b>Oui&nbsp;!</b> Les étoiles brillent <b>tout le temps</b>, de jour comme de nuit. Mais le jour, la lumière du Soleil éclaire l'air de notre atmosphère, qui devient <b>bleu et très lumineux</b>. Ce ciel bleu est tellement brillant qu'il <b>cache</b> les autres étoiles, beaucoup plus faibles. C'est comme une lampe de poche allumée en plein soleil&nbsp;: elle éclaire, mais on ne la remarque presque pas.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🕐 Une journée en accéléré</div>
+              <div class="stage"><canvas id="c6" aria-label="Paysage dont le ciel change avec l'heure ; les étoiles restent présentes même le jour"></canvas></div>
+              <div class="status" id="st6" aria-live="polite"></div>
+              <div class="row">
+                <button class="btn small" type="button" id="p6">▶ Lecture</button>
+                <label class="range grow"><span class="rl"><span>Heure</span><b id="h6v">21 h 00</b></span>
+                  <input type="range" id="h6" min="0" max="240" value="210" aria-label="Heure de la journée"></label>
+              </div>
+              <label class="toggle"><input type="checkbox" id="hid6"><span>Montrer les étoiles cachées par le ciel bleu</span></label>
+              <label class="toggle"><input type="checkbox" id="atm6" checked><span>Avec atmosphère (décoche pour aller sur la Lune&nbsp;!)</span></label>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">☀️</span><span><b>Une étoile brille forcément le jour&nbsp;:</b> le Soleil&nbsp;! C'est notre étoile.</span></li>
+              <li><span class="em">💙</span><span><b>Pourquoi le ciel est bleu ?</b> La lumière du Soleil contient toutes les couleurs. Les molécules d'air dispersent beaucoup plus le bleu que le rouge&nbsp;: le bleu «&nbsp;rebondit&nbsp;» partout et remplit le ciel.</span></li>
+              <li><span class="em">🌑</span><span><b>Sans air, pas de ciel bleu&nbsp;:</b> sur la Lune, le ciel est noir même en plein jour. En se protégeant du Soleil, on pourrait y voir les étoiles.</span></li>
+              <li><span class="em">🌘</span><span><b>Éclipse totale&nbsp;:</b> quand la Lune cache entièrement le Soleil, le ciel s'assombrit et les étoiles brillantes apparaissent en plein jour&nbsp;! La prochaine en Europe&nbsp;: le <b>2 août 2027</b>, dans le sud de l'Espagne.</span></li>
+              <li><span class="em">🔄</span><span><b>Et les saisons&nbsp;:</b> les étoiles situées «&nbsp;derrière&nbsp;» le Soleil en ce moment sont invisibles&nbsp;; il faudra attendre environ 6 mois qu'elles passent du côté de la nuit.</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>Si les étoiles «&nbsp;clignotent&nbsp;», ce n'est pas leur faute&nbsp;: c'est l'air de notre atmosphère, qui bouge sans arrêt, qui fait trembler leur lumière. C'est le <b>scintillement</b>. Dans l'espace, les étoiles ne scintillent pas (décoche «&nbsp;Avec atmosphère&nbsp;» dans l'animation pour le voir&nbsp;!).</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q7 ============ -->
+    <section class="slide" id="q7" data-title="7 · De nouvelles étoiles ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">7</div><div><small>Question 7</small><h2>Peut-on encore découvrir de nouvelles étoiles ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p><b>Oui, et on en découvre tout le temps&nbsp;!</b> Notre galaxie, la <b>Voie lactée</b>, contient entre <b>100 et 400 milliards d'étoiles</b>. Le satellite européen <b>Gaia</b> en a cartographié près de <b>2 milliards</b>… c'est à peine <b>1&nbsp;%</b>&nbsp;! Et il existe des centaines de milliards d'autres galaxies, pleines d'étoiles elles aussi.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="tabs" role="tablist">
+                <button class="tab on" type="button" role="tab" aria-selected="true" id="tab7a">🔭 Instruments</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" id="tab7b">🎮 Jeu de l'intrus</button>
+              </div>
+              <div class="stage"><canvas id="c7" aria-label="Champ d'étoiles : plus l'instrument est puissant, plus on voit d'étoiles"></canvas></div>
+              <div id="inst7">
+                <label class="range"><span class="rl"><span>Instrument</span><b id="i7v"></b></span>
+                  <input type="range" id="i7" min="0" max="5" value="0" step="1" aria-label="Instrument d'observation"></label>
+                <div class="status" id="r7" aria-live="polite"></div>
+              </div>
+              <div id="game7" hidden>
+                <div class="status" id="g7" aria-live="polite"></div>
+                <p class="caption">Deux photos du même coin de ciel, prises à des jours différents, s'affichent l'une après l'autre. Une étoile n'est que sur une des deux&nbsp;: <b>touche-la</b>&nbsp;! C'est comme ça que Clyde Tombaugh a découvert Pluton en 1930, et que les ordinateurs repèrent aujourd'hui les étoiles qui explosent.</p>
+              </div>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">🤫</span><span><b>Des voisines cachées&nbsp;:</b> beaucoup d'astres sont trop faibles pour être vus. En 2013, on a découvert <b>Luhman 16</b>, un duo de <b>naines brunes</b> («&nbsp;étoiles ratées&nbsp;», pas assez lourdes pour allumer la fusion) à seulement 6,5 années-lumière&nbsp;: l'un des systèmes les plus proches du Soleil&nbsp;!</span></li>
+              <li><span class="em">💥</span><span><b>Des étoiles qui explosent&nbsp;:</b> chaque année, les télescopes repèrent des milliers de <b>supernovae</b> dans d'autres galaxies. Des astronomes amateurs en découvrent aussi, avec leur propre télescope&nbsp;!</span></li>
+              <li><span class="em">🛰️</span><span><b>De nouveaux yeux&nbsp;:</b> le télescope spatial <b>James Webb</b> voit à travers la poussière des nébuleuses, là où naissent les étoiles. Au Chili, l'<b>observatoire Vera Rubin</b> photographie tout le ciel austral en quelques nuits et va recenser des milliards d'étoiles et de galaxies.</span></li>
+              <li><span class="em">🪐</span><span><b>Et des planètes&nbsp;!</b> Autour des autres étoiles, on a déjà découvert plus de <b>6&nbsp;000 exoplanètes</b>.</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>On ne peut pas «&nbsp;acheter&nbsp;» le nom d'une étoile&nbsp;: les sites qui le proposent n'ont <b>aucune valeur officielle</b>. Les étoiles découvertes reçoivent surtout un <b>numéro de catalogue</b> (souvent très long&nbsp;!). Seule l'<b>Union astronomique internationale</b> peut valider un vrai nom… parfois choisi lors de concours ouverts au public.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q8 ============ -->
+    <section class="slide" id="q8" data-title="8 · Quand regarder les étoiles ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">8</div><div><small>Question 8</small><h2>Quelle est la meilleure période pour regarder les étoiles ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p>La nuit idéale&nbsp;: <b>sans nuages</b>, <b>sans Lune</b> (ou avec un fin croissant), <b>loin des lumières</b> de la ville. L'<b>hiver</b> est une super saison&nbsp;: il fait nuit dès 18&nbsp;h, pas besoin de veiller tard (mais couvre-toi bien&nbsp;!). L'été, il fait doux, mais il faut attendre 23&nbsp;h pour que le ciel soit bien noir. Et certaines nuits sont magiques&nbsp;: les <b>pluies d'étoiles filantes</b>.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🌃 Simulateur de ciel</div>
+              <div class="stage"><canvas id="c8" aria-label="Ciel simulé : le nombre d'étoiles visibles dépend de la Lune, des lumières de la ville, des nuages et de tes yeux"></canvas></div>
+              <dl class="readout" id="r8"></dl>
+              <label class="range"><span class="rl"><span>🌕 Lune</span><b id="moon8v"></b></span>
+                <input type="range" id="moon8" min="0" max="100" value="0" aria-label="Lune éclairée en pourcentage"></label>
+              <label class="range"><span class="rl"><span>💡 Lumières autour de toi</span><b id="light8v"></b></span>
+                <input type="range" id="light8" min="0" max="4" value="3" step="1" aria-label="Pollution lumineuse"></label>
+              <label class="range"><span class="rl"><span>☁️ Nuages</span><b id="cloud8v"></b></span>
+                <input type="range" id="cloud8" min="0" max="100" value="0" aria-label="Couverture nuageuse"></label>
+              <div class="row wrap">
+                <button class="btn small" type="button" id="eye8">👁️ Attendre 20 min dans le noir</button>
+                <button class="btn small ghost" type="button" id="phone8">📱 Regarder son téléphone</button>
+              </div>
+              <div class="tonight" id="tonight8"></div>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">🌑</span><span><b>Autour de la nouvelle Lune&nbsp;:</b> la pleine Lune éclaire tellement le ciel qu'elle efface les étoiles faibles.</span></li>
+              <li><span class="em">🏞️</span><span><b>Loin des lampadaires&nbsp;:</b> à la campagne ou en montagne, on voit <b>dix fois plus d'étoiles</b> qu'en ville… et parfois la <b>Voie lactée</b>&nbsp;!</span></li>
+              <li><span class="em">👁️</span><span><b>Laisse tes yeux s'habituer</b> au noir pendant 20 minutes. Évite l'écran du téléphone&nbsp;; prends une lampe <b>rouge</b>, qui n'éblouit pas.</span></li>
+              <li><span class="em">🛋️</span><span><b>Mets-toi à l'aise&nbsp;:</b> allongé sur un transat ou une couverture, bien emmitouflé, avec une boisson chaude.</span></li>
+            </ul>
+            <div class="seasons">
+              <div class="season"><b>❄️ Hiver</b><span>Nuits longues et tôt. Orion, Sirius (l'étoile la plus brillante de la nuit), les Pléiades.</span></div>
+              <div class="season"><b>🌱 Printemps</b><span>La Grande Ourse passe au-dessus de ta tête, le Lion apparaît.</span></div>
+              <div class="season"><b>☀️ Été</b><span>Nuits douces mais tardives. La Voie lactée, le Triangle d'été, les Perséides.</span></div>
+              <div class="season"><b>🍂 Automne</b><span>Cassiopée, et la galaxie d'Andromède, visible à l'œil nu loin des villes.</span></div>
+            </div>
+            <h3 class="mini">🌠 Les rendez-vous d'étoiles filantes (chaque année)</h3>
+            <ul class="showers" id="showers8"></ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p id="fact8">Les <b>Géminides</b>, l'une des plus belles pluies d'étoiles filantes de l'année, ont leur maximum dans la nuit du <b>13 au 14 décembre</b>. En 2026, la Lune ne sera qu'un fin croissant qui se couche tôt&nbsp;: des conditions idéales&nbsp;!</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Q9 ============ -->
+    <section class="slide" id="q9" data-title="9 · Les mêmes étoiles partout ?" tabindex="-1">
+      <div class="slide-inner">
+        <div class="qhead"><div class="qnum">9</div><div><small>Question 9</small><h2>Est-ce qu'on voit les mêmes étoiles à différents endroits de la Terre ?</h2></div></div>
+        <div class="qgrid">
+          <div class="bref"><span class="tag">En bref</span>
+            <p><b>Pas tout à fait&nbsp;!</b> Comme la Terre est <b>ronde</b>, chaque endroit regarde une partie différente du ciel. En France, on voit l'<b>étoile Polaire</b> mais jamais la <b>Croix du Sud</b>&nbsp;; en Australie, c'est l'inverse&nbsp;! Et le ciel change aussi avec <b>l'heure</b> et <b>les saisons</b>.</p>
+          </div>
+          <div class="viz">
+            <div class="viz-card">
+              <div class="viz-title">🌍 Voyage autour du monde, la tête dans les étoiles</div>
+              <div class="stage sq"><canvas id="c9" aria-label="Carte du ciel vue d'un lieu choisi : le centre est au-dessus de ta tête, le bord est l'horizon"></canvas></div>
+              <div class="chips" id="place9"></div>
+              <label class="range"><span class="rl"><span>Latitude</span><b id="lat9v"></b></span>
+                <input type="range" id="lat9" min="-90" max="90" value="49" step="1" aria-label="Latitude"></label>
+              <div class="row">
+                <button class="btn small" type="button" id="p9">▶ Faire tourner</button>
+                <label class="range grow"><span class="rl"><span>Heure</span><b id="hr9v"></b></span>
+                  <input type="range" id="hr9" min="72" max="120" value="84" step="1" aria-label="Heure de la nuit"></label>
+              </div>
+              <div class="row wrap">
+                <label class="sel"><span>Mois</span>
+                  <select id="mon9" aria-label="Mois de l'année">
+                    <option value="0">Janvier</option><option value="1">Février</option><option value="2">Mars</option><option value="3">Avril</option><option value="4">Mai</option><option value="5">Juin</option><option value="6">Juillet</option><option value="7">Août</option><option value="8">Septembre</option><option value="9">Octobre</option><option value="10">Novembre</option><option value="11">Décembre</option>
+                  </select></label>
+                <button class="chip" type="button" id="face9">Je regarde vers le Sud</button>
+                <label class="toggle"><input type="checkbox" id="tr9"><span>Traînées</span></label>
+              </div>
+              <dl class="readout" id="r9"></dl>
+              <p class="caption">Le centre du cercle est juste au-dessus de ta tête, le bord est l'horizon. Les étoiles qui ne sont pas dans le cercle sont cachées sous tes pieds, de l'autre côté de la Terre.</p>
+            </div>
+          </div>
+          <div class="details">
+            <ul class="points">
+              <li><span class="em">🧭</span><span><b>Tout dépend de la latitude</b> (ta position entre le pôle Nord et le pôle Sud). La hauteur de l'étoile Polaire au-dessus de l'horizon est égale à ta latitude&nbsp;: environ <b>49° à Paris</b>, <b>0° à l'équateur</b>, et <b>90°</b> (juste au-dessus de la tête) au pôle Nord.</span></li>
+              <li><span class="em">🌐</span><span><b>À l'équateur</b>, on peut voir presque toutes les étoiles du ciel au fil de l'année. <b>Au pôle</b>, on ne voit jamais que la moitié du ciel.</span></li>
+              <li><span class="em">🕐</span><span><b>Vers l'est ou l'ouest</b> (à la même latitude), on voit les mêmes étoiles… mais pas à la même heure, à cause des fuseaux horaires.</span></li>
+              <li><span class="em">🙃</span><span>Dans l'hémisphère Sud, <b>Orion apparaît la tête en bas&nbsp;!</b> (Essaie Sydney en décembre, en regardant vers le Nord.)</span></li>
+              <li><span class="em">🔄</span><span><b>Les saisons&nbsp;:</b> la Terre tourne autour du Soleil, donc la nuit, on regarde dans une direction différente selon le mois. Voilà pourquoi Orion est une constellation d'hiver, et le Scorpion une constellation d'été (chez nous).</span></li>
+            </ul>
+          </div>
+          <aside class="fact"><span class="tag tag-cyan">✨ Le savais-tu ?</span>
+            <p>Les marins utilisaient ce secret pour se repérer en mer&nbsp;: en mesurant la hauteur de l'étoile Polaire au-dessus de l'horizon, ils connaissaient leur <b>latitude</b>. Dans l'hémisphère Sud, où la Polaire est invisible, on utilise la <b>Croix du Sud</b> pour trouver le sud.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section class="slide" id="quiz" data-title="Quiz des étoiles" tabindex="-1">
+      <div class="slide-inner narrow">
+        <div class="qhead"><div class="qnum" aria-hidden="true">★</div><div><small>À toi de jouer</small><h2>Le quiz des étoiles</h2></div></div>
+        <div id="quizBox" class="quiz" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ MERCI ============ -->
+    <section class="slide" id="merci" data-title="Merci Élise !" tabindex="-1">
+      <div class="slide-inner">
+        <div class="thanks">
+          <h2 class="title-big small">Merci Élise&nbsp;! <span class="spark" aria-hidden="true">✦</span></h2>
+          <p class="lead">Bonne chance pour ton Projet Cap'ten. Et maintenant… lève les yeux&nbsp;!</p>
+          <div class="challenge" id="challenge"></div>
+        </div>
+        <h3 class="mini">📖 Petit dictionnaire des étoiles</h3>
+        <dl class="glossary">
+          <div><dt>Année-lumière</dt><dd>La distance parcourue par la lumière en un an&nbsp;: environ 9&nbsp;500 milliards de km.</dd></div>
+          <div><dt>Nébuleuse</dt><dd>Un immense nuage de gaz et de poussière, où naissent les étoiles.</dd></div>
+          <div><dt>Fusion nucléaire</dt><dd>Quand des petits noyaux d'atomes se collent pour en former un plus gros, en libérant de l'énergie. C'est le moteur des étoiles.</dd></div>
+          <div><dt>Météore / météorite</dt><dd>Le météore est la traînée lumineuse (l'étoile filante)&nbsp;; la météorite est le caillou qui arrive jusqu'au sol.</dd></div>
+          <div><dt>Galaxie</dt><dd>Un gigantesque ensemble de milliards d'étoiles. La nôtre s'appelle la Voie lactée.</dd></div>
+          <div><dt>Constellation</dt><dd>Un dessin imaginaire formé par des étoiles, comme Orion ou la Grande Ourse. Il y en a 88 officielles.</dd></div>
+          <div><dt>Supernova</dt><dd>L'explosion spectaculaire d'une étoile très massive en fin de vie.</dd></div>
+          <div><dt>Exoplanète</dt><dd>Une planète qui tourne autour d'une autre étoile que le Soleil.</dd></div>
+        </dl>
+        <div class="row center wrap">
+          <button class="btn" type="button" data-go="questions">↩ Revenir aux questions</button>
+          <button class="btn ghost" type="button" data-go="accueil">⌂ Accueil</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottombar" aria-label="Navigation entre les pages">
+    <button class="navbtn" id="prevBtn" type="button" aria-label="Page précédente">‹<span class="lbl">&nbsp;Précédent</span></button>
+    <div class="dots" id="dots"></div>
+    <button class="navbtn primary" id="nextBtn" type="button" aria-label="Page suivante"><span class="lbl">Suivant&nbsp;</span>›</button>
+  </nav>
+</div>
+
+<div id="menu" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Sommaire">
+  <div class="menu-card">
+    <div class="menu-head"><h2>Sommaire</h2><button class="iconbtn" id="menuClose" type="button" aria-label="Fermer le sommaire">✕</button></div>
+    <ol id="menuList"></ol>
+  </div>
+</div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

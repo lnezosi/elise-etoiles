@@ -1,0 +1,10 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const here = new URL('.', import.meta.url).pathname;
+const tpl = readFileSync(here + 'src/template.html', 'utf8');
+const css = readFileSync(here + 'src/style.css', 'utf8');
+const js = readFileSync(here + 'src/app.js', 'utf8');
+if (js.includes('</script')) throw new Error('JS contains </script');
+const out = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
+writeFileSync(here + 'elise_etoiles_interview.html', out);
+writeFileSync(here + 'index.html', out);
+console.log('built', out.length, 'bytes');
