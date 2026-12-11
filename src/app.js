@@ -336,7 +336,7 @@
         </div>
 
         <div class="cover-grid-header">
-          <h2 class="cover-grid-title">Les 9 questions techniques de ta feuille Cap'ten — clique pour explorer</h2>
+          <h2 class="cover-grid-title">Sommaire — Informatif : pour apprendre quelque chose sur le sujet</h2>
         </div>
         <div class="cover-grid">
           ${content.questions.map((q, i) => `
@@ -511,58 +511,6 @@
     });
     quizSlide.querySelector('#quiz-reset').addEventListener('click', resetQuiz);
 
-    /* --- Build Personal Bonus Slide (Index 11) --- */
-    const bonus = content.personalBonus;
-    const bonusSlide = document.createElement('section');
-    bonusSlide.className = 'slide';
-    bonusSlide.dataset.slideId = 'bonus';
-    bonusSlide.innerHTML = `
-      <div class="bonus-layout">
-        <div class="bonus-hero">
-          <h2>🎤 ${esc(bonus.title)}</h2>
-          <p>${esc(bonus.subtitle)}</p>
-        </div>
-        <div class="bonus-grid">
-          <div class="bonus-col">
-            <h3>⭐ « Avez-vous une étoile préférée ? »</h3>
-            ${bonus.favoriteStars.map(s => `
-              <div class="bonus-item">
-                <strong>${esc(s.name)}</strong>
-                ${esc(s.pitch)}
-              </div>
-            `).join('')}
-          </div>
-          <div class="bonus-col">
-            <h3>💖 «&nbsp;Quel nom donner à une étoile&nbsp;?&nbsp;»</h3>
-            ${bonus.starNameIdeas.map(idea => `
-              <div class="bonus-item">${esc(idea)}</div>
-            `).join('')}
-          </div>
-          <div class="bonus-col">
-            <h3>😄 « Une anecdote rigolote sur les étoiles ? »</h3>
-            ${bonus.funnyAnecdotes.map(a => `
-              <div class="bonus-item">
-                <strong>${esc(a.title)}</strong>
-                ${esc(a.story)}
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      </div>
-    `;
-    viewport.appendChild(bonusSlide);
-    slidesMeta.push({
-      id: 'bonus',
-      el: bonusSlide,
-      pillLabel: 'Bonus',
-      special: true,
-      label: 'Bonus — Questions personnelles & anecdotes',
-      notes: [
-        "La maîtresse d'Élise a écrit « J'adore ♥ » juste à côté de sa question sur le nom d'une étoile : c'est le moment parfait pour proposer de l'appeler « Élise » ou « Cap'ten Élise » !",
-        "L'anecdote du four à micro-ondes de l'observatoire de Parkes fait rire tous les enfants de 12 ans à coup sûr."
-      ]
-    });
-
     /* --- Build Navigation Pills --- */
     slidesMeta.forEach((meta, idx) => {
       const btn = document.createElement('button');
@@ -676,14 +624,17 @@
     nextBtn.addEventListener('click', () => goTo(currentIdx + 1));
 
     function toggleNotes() {
+      if (!notesDrawer || !notesBtn) return;
       const open = notesDrawer.classList.toggle('is-open');
       notesBtn.classList.toggle('is-active', open);
     }
-    notesBtn.addEventListener('click', toggleNotes);
-    notesClose.addEventListener('click', () => {
-      notesDrawer.classList.remove('is-open');
-      notesBtn.classList.remove('is-active');
-    });
+    if (notesBtn) notesBtn.addEventListener('click', toggleNotes);
+    if (notesClose) {
+      notesClose.addEventListener('click', () => {
+        if (notesDrawer) notesDrawer.classList.remove('is-open');
+        if (notesBtn) notesBtn.classList.remove('is-active');
+      });
+    }
 
     printBtn.addEventListener('click', () => window.print());
 

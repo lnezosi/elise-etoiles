@@ -194,9 +194,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .showers li.next{background:rgba(255,209,102,.14);outline:1px solid rgba(255,209,102,.5)}
 .showers li span:last-child{color:var(--muted);text-align:right}
 
-/* ---------- feuille de questions ---------- */
-.sheet{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:980px){.sheet{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.2fr)}}
+/* ---------- sommaire des questions ---------- */
+.sheet{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);max-width:740px;margin:0 auto}
 .col{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
 .col h3{margin:0 0 8px;font-size:1rem;color:var(--gold)}
 .col-info{background:rgba(255,209,102,.06);border-color:rgba(255,209,102,.3)}
@@ -283,38 +282,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       </div>
     </section>
 
-    <!-- ============ LES QUESTIONS D'ÉLISE ============ -->
-    <section class="slide" id="questions" data-title="Les questions d'Élise" tabindex="-1">
+    <!-- ============ SOMMAIRE (INFORMATIF) ============ -->
+    <section class="slide" id="questions" data-title="Sommaire — Informatif" tabindex="-1">
       <div class="slide-inner">
         <div class="qhead">
-          <div class="qnum" aria-hidden="true">?</div>
-          <div><small>Interview · Projet Cap'ten</small><h2>Les questions d'Élise</h2></div>
+          <div class="qnum" aria-hidden="true">☰</div>
+          <div><small>Informatif · Pour apprendre quelque chose sur le sujet</small><h2>Sommaire des 9 questions</h2></div>
         </div>
-        <p class="intro">Les questions de la fiche d'Élise. Coche-les au fur et à mesure de l'interview ✔️, et touche une question «&nbsp;Informatif&nbsp;» pour ouvrir sa réponse illustrée.</p>
+        <p class="intro">Choisis une question ci-dessous pour ouvrir sa réponse illustrée et son expérience interactive, ou passe directement à la question&nbsp;1&nbsp;!</p>
         <div class="sheet">
-          <div class="col">
-            <h3>Personnelles</h3>
-            <div class="checks" data-group="perso">
-              <label class="check"><input type="checkbox"><span>Quel âge avez-vous ?</span></label>
-              <label class="check"><input type="checkbox"><span>Avez-vous des enfants ?</span></label>
-              <label class="check"><input type="checkbox"><span>Où habitez-vous ?</span></label>
-              <label class="check"><input type="checkbox"><span>Avez-vous d'autres passions ?</span></label>
-              <label class="check"><input type="checkbox"><span>En quoi consiste votre métier ?</span></label>
-              <label class="check"><input type="checkbox"><span>Avez-vous un animal de compagnie ?</span></label>
-            </div>
-          </div>
-          <div class="col">
-            <h3>Personnelles, en rapport avec le sujet</h3>
-            <div class="checks" data-group="sujet">
-              <label class="check"><input type="checkbox"><span>Pourquoi êtes-vous passionné par les étoiles ?</span></label>
-              <label class="check"><input type="checkbox"><span>Est-ce que vous regardiez les étoiles filantes quand vous étiez petit ?</span></label>
-              <label class="check"><input type="checkbox"><span>Avez-vous une étoile préférée ?</span></label>
-              <label class="check"><input type="checkbox"><span>Quel est votre endroit préféré pour observer les étoiles ?</span></label>
-              <label class="check"><input type="checkbox"><span>Avez-vous un télescope chez vous ?</span></label>
-              <label class="check"><input type="checkbox"><span>Si vous découvrez une étoile, quel nom aimeriez-vous lui donner ?</span></label>
-              <label class="check"><input type="checkbox"><span>Avez-vous une anecdote rigolote, en lien avec les étoiles, à me raconter ?</span></label>
-            </div>
-          </div>
           <div class="col col-info">
             <h3>Informatif — pour apprendre quelque chose sur le sujet</h3>
             <button class="qlink" type="button" data-go="q1"><span class="n">1</span><span>Qu'est-ce qu'une étoile ?</span></button>
@@ -328,7 +304,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
             <button class="qlink" type="button" data-go="q9"><span class="n">9</span><span>Est-ce qu'on voit les mêmes étoiles à différents endroits de la Terre ?</span></button>
           </div>
         </div>
-        <p class="caption center"><button class="linkbtn" type="button" id="resetChecks">Décocher tout</button></p>
       </div>
     </section>
 
@@ -1040,7 +1015,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       b.addEventListener('change', save);
     });
     function save() { try { localStorage.setItem(KEY, JSON.stringify(boxes.map(function (b) { return b.checked ? 1 : 0; }))); } catch (e) { } }
-    $('#resetChecks').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); save(); });
+    var resetBtn = $('#resetChecks');
+    if (resetBtn) resetBtn.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); save(); });
   })();
 
   /* =====================================================================

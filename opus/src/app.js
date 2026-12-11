@@ -285,7 +285,8 @@
       b.addEventListener('change', save);
     });
     function save() { try { localStorage.setItem(KEY, JSON.stringify(boxes.map(function (b) { return b.checked ? 1 : 0; }))); } catch (e) { } }
-    $('#resetChecks').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); save(); });
+    var resetBtn = $('#resetChecks');
+    if (resetBtn) resetBtn.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); save(); });
   })();
 
   /* =====================================================================

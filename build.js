@@ -45,10 +45,6 @@ ${css}
       <nav class="nav-pills" id="nav-pills" aria-label="Navigation des questions"></nav>
 
       <div class="header-actions">
-        <button class="icon-btn" id="btn-notes" title="Afficher/cacher les notes du physicien (Touche N)">
-          <span>🧑‍🔬</span>
-          <span class="btn-text-hide">Notes</span>
-        </button>
         <button class="icon-btn" id="btn-print" title="Imprimer ou enregistrer en PDF la fiche récap d'Élise">
           <span>🖨️</span>
           <span class="btn-text-hide">Fiche PDF</span>
@@ -70,14 +66,6 @@ ${css}
       <button class="nav-arrow-btn nav-arrow-btn--next" id="btn-next">Suivant →</button>
     </footer>
   </div>
-
-  <aside class="notes-drawer" id="notes-drawer" aria-label="Notes pour le physicien">
-    <div class="notes-header">
-      <span class="notes-title">🧑‍🔬 Notes du physicien (touche N)</span>
-      <button class="notes-close" id="notes-close" aria-label="Fermer les notes">✕</button>
-    </div>
-    <ul class="notes-list" id="notes-list"></ul>
-  </aside>
 
   <div id="print-sheet" aria-hidden="true"></div>
 

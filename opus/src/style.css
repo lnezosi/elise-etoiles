@@ -181,9 +181,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .showers li.next{background:rgba(255,209,102,.14);outline:1px solid rgba(255,209,102,.5)}
 .showers li span:last-child{color:var(--muted);text-align:right}
 
-/* ---------- feuille de questions ---------- */
-.sheet{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:980px){.sheet{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.2fr)}}
+/* ---------- sommaire des questions ---------- */
+.sheet{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);max-width:740px;margin:0 auto}
 .col{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
 .col h3{margin:0 0 8px;font-size:1rem;color:var(--gold)}
 .col-info{background:rgba(255,209,102,.06);border-color:rgba(255,209,102,.3)}
