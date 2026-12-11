@@ -138,7 +138,7 @@
       q: "1. Quelle couleur d'étoile est la PLUS chaude ?",
       options: ["Rouge", "Jaune (Soleil)", "Bleue-blanche !"],
       correct: 2,
-      explain: "Bleue ! Jusqu'à 25 000–40 000 °C, contre ~3 000 °C pour une naine rouge."
+      explain: "Les étoiles bleues atteignent 25 000–40 000 °C, contre ~3 000 °C pour une naine rouge."
     },
     {
       q: "2. Une étoile filante, c'est...",

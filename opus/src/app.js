@@ -1566,7 +1566,7 @@
         box.appendChild(el('div', 'score', score + ' / ' + Q.length));
         var n = Math.round(score / Q.length * 5);
         box.appendChild(el('div', 'stars', '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n)));
-        box.appendChild(el('p', '', score === Q.length ? 'Parfait ! Tu es une vraie astronome ! 🌟' : score >= Q.length - 2 ? 'Bravo, tu connais super bien les étoiles ! ✨' : 'Pas mal ! Relis les réponses et réessaie. 🚀'));
+        box.appendChild(el('p', '', score === Q.length ? 'Parfait ! Tu es une vraie astronome ! 🌟' : score >= Q.length - 2 ? 'Bravo, tu connais super bien les étoiles ! ✨' : score >= 4 ? 'Pas mal ! Relis les réponses et réessaie. 🚀' : 'Tu peux relire les réponses et retenter ta chance ! 🚀'));
         var again = el('button', 'btn', '↺ Recommencer'); again.type = 'button';
         again.addEventListener('click', function () { k = 0; score = 0; show(); });
         var nav = el('div', 'qnav'); nav.appendChild(again); box.appendChild(nav);
